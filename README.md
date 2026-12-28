@@ -56,5 +56,5 @@ CFLP/
 │   └── test_sscflp.py    # Unit tests (no external packages required)
 ├── results/              # Benchmark CSV/JSON outputs and figures/
 ├── requirements.txt
-└── REPORT.md             # English report template ready for benchmark results
+└── REPORT.md             # English report 
 ```
