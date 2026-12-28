@@ -1,0 +1,551 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage[protrusion=false]{microtype}
+\usepackage[
+  colorlinks=true,
+  linkcolor=linkblue,
+  urlcolor=linkblue,
+  citecolor=linkblue,
+  pdftitle={Single-Source Capacitated Facility Location Problem: Comparative Study of Exact MILP, Greedy, and Local Search Methods},
+  pdfauthor={Nguyen Tran Minh Hien}
+]{hyperref}
+
+% Hyperlink color (all body text, headings, and rules remain black)
+\definecolor{linkblue}{RGB}{24,74,115}
+\definecolor{boxgray}{gray}{0.92}
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{bordergray}{gray}{0.80}
+
+% Academic typography and spacing
+\linespread{1.15}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+% Helper for Vietnamese names under pdfLaTeX (T5 encoding)
+\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+
+% Clean black academic section headings
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}%
+  {1.8ex \@plus .2ex}%
+  {\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.6ex \@plus -1ex \@minus -.2ex}%
+  {1.0ex \@plus .2ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
+
+% Running footer: centered page number only
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+
+% Code listing style
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{bordergray},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+% Formal caption styling
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  skip=6pt
+}
+
+% Tight, top-aligned float placement so figures share pages cleanly with text
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+
+% Neutral grey remark box for methodological notes
+\newcommand{\notebox}[2]{%
+  \vspace{4pt}\noindent\colorbox{boxgray}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{#1:} #2\vspace{4pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\begin{document}
+
+% ============================================================
+% COVER PAGE
+% ============================================================
+\begin{titlepage}
+  \centering
+  \vspace*{0.8cm}
+
+  {\large Hanoi University of Science and Technology\par}
+  \vspace{0.25cm}
+  {\normalsize School of Information and Communications Technology\par}
+
+  \vspace{0.7cm}
+  \includegraphics[height=3.4cm]{HUST_logo.png}\par
+  \vspace{0.7cm}
+
+  {\rule{0.65\linewidth}{1.0pt}\par}
+  \vspace{1.5cm}
+
+  {\large\bfseries PROJECT I --- IT3150\par}
+  \vspace{0.8cm}
+
+  {\Large\bfseries Single-Source Capacitated Facility Location Problem:\\[4pt] Comparative Study of Exact MILP, Greedy, and Local Search Methods\par}
+
+  \vspace{0.8cm}
+  {\rule{0.35\linewidth}{0.8pt}\par}
+  \vspace{0.6cm}
+  {\normalsize\itshape Implementation and Benchmark Evaluation on the 37 Standard OR-Library Instances (\texttt{cap41}--\texttt{cap134})\par}
+
+  \vfill
+
+  \begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+    \textbf{Course:}      & Project I (IT3150) \\[4pt]
+    \textbf{Class Code:}  & 767766 \\[4pt]
+    \textbf{Instructor:}  & \vn{Nguyễn Khánh Phương}, PhD \\[4pt]
+    \textbf{Student:}     & \vn{Nguyễn Trần Minh Hiển} \\[4pt]
+    \textbf{Student ID:}  & 202416198 \\[4pt]
+    \textbf{Repository:}  & \href{https://github.com/hien-ntm/CFLP}{\texttt{github.com/hien-ntm/CFLP}} \\
+  \end{tabular}
+
+  \vspace{1.5cm}
+  {\normalsize Hanoi, 2026\par}
+  \vspace*{0.5cm}
+\end{titlepage}
+
+% ============================================================
+% FRONT MATTER (ABSTRACT, TOC, LOF, LOT)
+% ============================================================
+\pagenumbering{roman}
+
+\begin{abstract}
+\noindent This report presents an empirical comparison of exact and heuristic methods for the Single-Source Capacitated Facility Location Problem (SSCFLP), implemented and evaluated across all 37 standard OR-Library benchmark instances (\texttt{cap41}--\texttt{cap134}). Five methods are examined: an exact binary Mixed-Integer Linear Programming (MILP) formulation solved via Google OR-Tools with the SCIP backend, two constructive greedy heuristics (value-ratio facility opening and hardest-customer-first assignment), and steepest-descent Variable Neighborhood Descent (VND) local search initialized from each greedy solution across four neighborhood moves with verified incremental $\Delta$-evaluation. Experimental results confirm that 24 instances are feasible under single-source assignment while 13 instances (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible. SCIP solves all 37 instances to proven status without timeouts, averaging 0.174\,s overall (0.248\,s on feasible instances). Before local search, Greedy~2 outperforms Greedy~1 by a wide margin (5.02\% vs.\ 33.03\% average gap), largely because zero-fixed-cost facilities cause Greedy~1 to under-open. After local search, however, VND initialized from Greedy~1 achieves a lower mean gap (0.0644\% vs.\ 0.2560\%) and worst-case gap (0.2472\% vs.\ 1.7381\%) than VND from Greedy~2, while taking the better of both starts yields 14/24 exact optima, a 0.0459\% average gap, and a 0.2472\% maximum gap in 32.5\,ms combined per feasible instance.
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\listoffigures
+\vspace{1.0cm}
+\listoftables
+\clearpage
+
+% ============================================================
+% MAIN BODY
+% ============================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------
+\section{Problem Definition and Mathematical Model}
+
+In accordance with the assignment specification (\texttt{de4.pdf}), the Single-Source Capacitated Facility Location Problem (SSCFLP) requires selecting a subset of candidate warehouses to open and assigning every customer to exactly one open warehouse such that facility capacities are respected and total fixed opening and service costs are minimized.
+
+\subsection{Sets and Parameters}
+Table~\ref{tab:notation} summarizes the sets and parameters defining an SSCFLP instance.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Sets and parameters of the SSCFLP formulation.}
+  \label{tab:notation}
+  \begin{tabular}{@{}l p{0.78\linewidth}@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Description} \\
+    \midrule
+    $I$      & Set of candidate facilities, with $|I| = m$. \\
+    $J$      & Set of customers, with $|J| = n$. \\
+    $f_i$    & Fixed opening cost of facility $i \in I$. \\
+    $s_i$    & Capacity of facility $i \in I$. \\
+    $d_j$    & Demand of customer $j \in J$. \\
+    $c_{ij}$ & Total cost of serving all demand of customer $j$ from facility $i$. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Decision Variables}
+The binary formulation introduces two families of decision variables, listed in Table~\ref{tab:variables}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Binary decision variables of the SSCFLP formulation.}
+  \label{tab:variables}
+  \begin{tabular}{@{}l p{0.78\linewidth}@{}}
+    \toprule
+    \textbf{Variable} & \textbf{Definition} \\
+    \midrule
+    $y_i \in \{0, 1\}$    & Equals $1$ if facility $i \in I$ is opened, and $0$ otherwise. \\
+    $x_{ij} \in \{0, 1\}$ & Equals $1$ if customer $j \in J$ is assigned to facility $i \in I$, and $0$ otherwise. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{MILP Formulation}
+The SSCFLP is formulated as the following binary mixed-integer linear program:
+\begin{alignat*}{4}
+  \min \quad & \sum_{i \in I} f_i y_i + \sum_{i \in I} \sum_{j \in J} c_{ij} x_{ij} & & & & & \\
+  \text{s.t.} \quad
+    & \sum_{i \in I} x_{ij} = 1, & & \qquad \forall j \in J & & \qquad \text{(single-source assignment)} \\
+    & \sum_{j \in J} d_j x_{ij} \le s_i y_i, & & \qquad \forall i \in I & & \qquad \text{(facility capacity)} \\
+    & x_{ij} \le y_i, & & \qquad \forall i \in I,\; j \in J & & \qquad \text{(linking / LP tightening)} \\
+    & x_{ij},\, y_i \in \{0, 1\}. & & & &
+\end{alignat*}
+
+Although the linking constraints $x_{ij} \le y_i$ are redundant for integer feasibility whenever $d_j > 0$, retaining them explicitly strengthens the linear programming (LP) relaxation and improves branch-and-bound solver efficiency.
+
+% ------------------------------------------------------------
+\section{Dataset and Experimental Setup}
+
+The computational experiments evaluate all 37 standard instances from the OR-Library \textit{Capacitated warehouse location} collection (\url{https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html}). Table~\ref{tab:dataset} summarizes the problem sets, dimensions, and single-source feasibility status verified by the exact MILP solver.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Summary of the 37 standard OR-Library SSCFLP benchmark instances.}
+  \label{tab:dataset}
+  \begin{tabular}{llccc}
+    \toprule
+    \textbf{Problem Set} & \textbf{Instances} & \textbf{Count} & \textbf{Dimensions ($m \times n$)} & \textbf{Single-Source Feasibility} \\
+    \midrule
+    IV   & \texttt{cap41}--\texttt{cap44}   & 4 & $16 \times 50$ & 0 / 4 feasible (\texttt{INFEASIBLE}) \\
+    V    & \texttt{cap51}                   & 1 & $16 \times 50$ & 0 / 1 feasible (\texttt{INFEASIBLE}) \\
+    VI   & \texttt{cap61}--\texttt{cap64}   & 4 & $16 \times 50$ & 4 / 4 feasible \\
+    VII  & \texttt{cap71}--\texttt{cap74}   & 4 & $16 \times 50$ & 4 / 4 feasible \\
+    VIII & \texttt{cap81}--\texttt{cap84}   & 4 & $25 \times 50$ & 0 / 4 feasible (\texttt{INFEASIBLE}) \\
+    IX   & \texttt{cap91}--\texttt{cap94}   & 4 & $25 \times 50$ & 4 / 4 feasible \\
+    X    & \texttt{cap101}--\texttt{cap104} & 4 & $25 \times 50$ & 4 / 4 feasible \\
+    XI   & \texttt{cap111}--\texttt{cap114} & 4 & $50 \times 50$ & 0 / 4 feasible (\texttt{INFEASIBLE}) \\
+    XII  & \texttt{cap121}--\texttt{cap124} & 4 & $50 \times 50$ & 4 / 4 feasible \\
+    XIII & \texttt{cap131}--\texttt{cap134} & 4 & $50 \times 50$ & 4 / 4 feasible \\
+    \midrule
+    \textbf{Total} & & \textbf{37} & & \textbf{24 feasible / 13 infeasible} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\notebox{Methodological Caveat}{The published OR-Library reference file \texttt{capopt.txt} reports optimal objective values for the multi-source (fractional $x_{ij} \in [0, 1]$) Capacitated Facility Location Problem. By contrast, this study addresses the single-source (binary $x_{ij} \in \{0, 1\}$) SSCFLP. Consequently, 13 of the 37 instances (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible under single-source assignment despite having finite multi-source optima in \texttt{capopt.txt}. The exact OR-Tools SCIP MILP objective therefore serves as the primary optimality baseline (\texttt{milp\_gap\_pct}), whereas \texttt{capopt.txt} is used solely to quantify the cost difference between single-source and multi-source formulations (\texttt{single\_vs\_multi\_pct}).}
+
+% ------------------------------------------------------------
+\section{Methodology}
+
+All algorithms were implemented in Python within the project repository (\href{https://github.com/hien-ntm/CFLP}{\texttt{github.com/hien-ntm/CFLP}}), sharing a common data model, OR-Library parser, and independent solution validator.
+
+\subsection{Exact MILP Solver}
+The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google OR-Tools (\texttt{pywraplp}) with the SCIP backend. SCIP handles floating-point fixed opening costs $f_i$ and service costs $c_{ij}$ directly without scaling or rounding loss. For each instance, the solver records termination status (\texttt{OPTIMAL}, \texttt{INFEASIBLE}, or \texttt{FEASIBLE}), primal objective value, best dual bound, MIP optimality gap, branch-and-bound node count, and wall-clock runtime.
+
+\subsection{Constructive Greedy Heuristics}
+Two constructive heuristics (implemented in \texttt{src/greedy.py}) generate initial feasible solutions:
+
+\begin{enumerate}
+  \item \textbf{Greedy 1 --- Facility Value Ratio (\texttt{greedy\_1\_value\_ratio}).} Starting with all facilities closed, the algorithm sets a worst-case service-cost baseline $\text{base}_j = \max_{i \in I} c_{ij}$ for each unassigned customer $j$. At each iteration, it packs unassigned customers offering positive savings ($\text{base}_j - c_{ij} > 0$) into each closed facility $i$ in descending order of savings per unit demand, subject to capacity $s_i$. It then opens the facility maximizing $\text{benefit}_i / f_i$ (prioritizing zero-fixed-cost facilities where $f_i = 0$) and assigns its packed customers. A feasibility fallback assigns remaining customers to the cheapest feasible open site, or opens the closed site minimizing $f_i + c_{ij}$, whenever no closed facility provides positive savings relative to the baseline.
+
+  \item \textbf{Greedy 2 --- Hardest Customers First (\texttt{greedy\_2\_hard\_customers}).} Customers are ordered by descending demand $d_j$, breaking ties by descending cost regret $c_{(2),j} - c_{(1),j}$. For each customer $j$, the algorithm evaluates every facility $i$ with remaining capacity at least $d_j$, using incremental cost $c_{ij}$ if $i$ is already open and $f_i + c_{ij}$ if $i$ is closed, and assigns $j$ to the facility minimizing incremental cost.
+\end{enumerate}
+
+\subsection{Variable Neighborhood Descent Local Search}
+Starting from each greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores four neighborhood moves specified in \texttt{de4.pdf}:
+
+\begin{enumerate}
+  \item \textbf{Move 1 (\texttt{reassign}).} Transfers a single customer $j$ from its current open facility $i$ to another open facility $k \neq i$ with sufficient remaining capacity:
+  \[
+    \Delta = c_{kj} - c_{ij} - \mathbf{1}_{[\text{count}(i)=1]} f_i.
+  \]
+  \item \textbf{Move 2 (\texttt{close}).} Closes an open facility $i$ and reassigns all of its assigned customers $C_i$ to remaining open facilities, evaluating both demand-descending and regret-descending packing orders:
+  \[
+    \Delta = -f_i + \sum_{j \in C_i} \bigl(c_{\text{new}(j), j} - c_{ij}\bigr).
+  \]
+  \item \textbf{Move 3 (\texttt{open}).} Opens a closed facility $k$ and migrates a beneficial subset $M$ of customers (evaluating both savings-density and raw-savings orderings), subtracting $f_i$ for any source facility $i$ left empty:
+  \[
+    \Delta = f_k + \sum_{j \in M} \bigl(c_{kj} - c_{\text{old}(j), j}\bigr) - \sum_{i \in \text{emptied}} f_i.
+  \]
+  \item \textbf{Move 4 (\texttt{swap}).} Simultaneously closes an open facility $i$ and opens a closed facility $k$, reassigning $i$'s customers into $\{k\} \cup (\text{Open} \setminus \{i\})$ and greedily pulling additional beneficial customers into $k$ if residual capacity allows (accounting for any additional emptied facilities).
+\end{enumerate}
+
+Every accepted move asserts that the incremental objective change $\Delta$ agrees with the updated total objective within a relative tolerance of $10^{-4}$. Upon termination, \texttt{evaluate\_solution()} independently recomputes feasibility, fixed cost, service cost, and total cost from scratch.
+
+% ------------------------------------------------------------
+\section{Verification and Reproducibility}
+
+\subsection{Unit Testing}
+Executing \texttt{python -m unittest discover -s tests -v} passes all five automated unit tests summarized in Table~\ref{tab:unit_tests}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Summary of automated unit tests verifying parsing, feasibility, and $\Delta$-evaluation.}
+  \label{tab:unit_tests}
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \toprule
+    \textbf{Test Function} & \textbf{Verification Scope} \\
+    \midrule
+    \texttt{test\_standard\_instance\_count}         & Confirms the exact 37-instance list from \texttt{cap41} through \texttt{cap134}. \\
+    \texttt{test\_orlib\_parser\_roundtrip}          & Validates whitespace-tokenized OR-Library parsing with floating-point values. \\
+    \texttt{test\_toy\_8x25\_context\_greedy\_and\_ls} & Checks feasibility, monotonic improvement, and $\Delta$-vs-full cost agreement on five synthetic $8 \times 25$ instances. \\
+    \texttt{test\_medium\_50x50\_delta\_consistency} & Verifies zero delta drift on $50 \times 50$ instances matching the scale of OR-Library set~XIII. \\
+    \texttt{test\_tiny\_vs\_exact\_bruteforce}       & Checks heuristic feasibility and bounds against exhaustive enumeration on a $3 \times 6$ instance. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Reproduction Protocol}
+The complete benchmark and post-processing pipeline can be reproduced using the following commands:
+\begin{lstlisting}
+python -m venv .venv
+pip install -r requirements.txt
+python -m src.download_data --data-dir data
+python -m src.benchmark --data-dir data --results-dir results --time-limit 99999
+python -m src.analyze --results-dir results
+\end{lstlisting}
+
+All 37 instances terminated with proven status (24 \texttt{OPTIMAL}, 13 \texttt{INFEASIBLE}, and zero timeouts).
+
+% ------------------------------------------------------------
+\clearpage
+\section{Experimental Results}
+
+\subsection{Overall Performance Summary}
+Table~\ref{tab:overall} reports aggregate performance from \texttt{results/summary\_overall.csv}. Optimality gap, optimal-match count, open-facility count, and local-search improvement statistics are computed over the 24 feasible instances. Total runtime averages are presented both over all 37 instances (as recorded in \texttt{summary\_overall.csv}) and over the 24 feasible instances alone.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Overall performance summary across all benchmarked methods.}
+  \label{tab:overall}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lccccccccc}
+    \toprule
+    \textbf{Method} & \textbf{Feas./Total} & \textbf{Opt.\ Matches} & \textbf{Avg Gap (\%)} & \textbf{Med.\ Gap (\%)} & \textbf{Max Gap (\%)} & \textbf{Avg Time (s, 37)} & \textbf{Avg Time (s, 24)} & \textbf{Avg Open} & \textbf{Avg LS Impr.\ (\%)} \\
+    \midrule
+    \texttt{MILP\_SCIP}   & 24 / 37 & 24 / 24 (base) & 0.0000 & 0.0000 & 0.0000 & 0.1741 & 0.2478 & 9.38 & --- \\
+    \texttt{Greedy\_1}    & 24 / 37 & 0 / 24         & 33.0329 & 32.5400 & 57.3079 & 0.0026 & 0.0019 & 2.50 & --- \\
+    \texttt{Greedy\_2}    & 24 / 37 & 0 / 24         & 5.0183  & 2.8138  & 20.4840 & 0.0004 & 0.0005 & 6.79 & --- \\
+    \texttt{LS\_Greedy\_1} & 24 / 37 & 11 / 24       & 0.0644  & 0.0687  & 0.2472  & 0.0113 & 0.0175 & 8.88 & 24.2895 \\
+    \texttt{LS\_Greedy\_2} & 24 / 37 & 13 / 24       & 0.2560  & 0.0000  & 1.7381  & 0.0098 & 0.0150 & 9.08 & 4.3743 \\
+    \midrule
+    \textit{Best of (\texttt{LS\_G1}, \texttt{LS\_G2})} & 24 / 37 & \textbf{14 / 24} & \textbf{0.0459} & \textbf{0.0000} & \textbf{0.2472} & 0.0211 & 0.0325 & --- & --- \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Results by Problem Set}
+Table~\ref{tab:by_group} summarizes average exact-solver runtime and heuristic optimality gaps across the six feasible problem sets (sourced from \texttt{results/summary\_by\_group.csv}). For the four infeasible sets, \texttt{MILP\_SCIP} proved infeasibility in 0.02--0.07\,s on average: IV (\texttt{cap41}--\texttt{44}, 0.0268\,s), V (\texttt{cap51}, 0.0211\,s), VIII (\texttt{cap81}--\texttt{84}, 0.0335\,s), and XI (\texttt{cap111}--\texttt{114}, 0.0580\,s).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average MILP runtime and heuristic optimality gaps by feasible problem set.}
+  \label{tab:by_group}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lccccccc}
+    \toprule
+    \textbf{Problem Set ($m \times n$)} & \textbf{MILP Time (s)} & \textbf{G1 Avg (\%)} & \textbf{G2 Avg (\%)} & \textbf{LS\_G1 Avg (\%)} & \textbf{LS\_G2 Avg (\%)} & \textbf{LS\_G1 Max (\%)} & \textbf{LS\_G2 Max (\%)} \\
+    \midrule
+    VI ($16 \times 50$)   & 0.0916 & 20.7850 & 11.2279 & 0.0618 & 0.1440 & 0.2472 & 0.5761 \\
+    VII ($16 \times 50$)  & 0.0354 & 26.3943 & 1.8326  & 0.0454 & 0.0454 & 0.1816 & 0.1816 \\
+    IX ($25 \times 50$)   & 0.5746 & 30.9909 & 5.9022  & 0.0971 & 0.7844 & 0.1311 & 1.5982 \\
+    X ($25 \times 50$)    & 0.0399 & 44.1789 & 2.3749  & 0.0618 & 0.0063 & 0.1393 & 0.0253 \\
+    XII ($50 \times 50$)  & 0.6600 & 31.3459 & 6.1776  & 0.0645 & 0.5286 & 0.1084 & 1.7381 \\
+    XIII ($50 \times 50$) & 0.0850 & 44.5025 & 2.5946  & 0.0556 & 0.0271 & 0.1141 & 0.1084 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\clearpage
+\subsection{Per-Instance Results on Feasible Instances}
+Table~\ref{tab:per_instance} presents exact objective values, multi-source reference costs (\texttt{capopt.txt}), constructive heuristic costs, and VND optimality gaps for all 24 feasible instances.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Per-instance results on all 24 feasible OR-Library instances.}
+  \label{tab:per_instance}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \textbf{Instance} & \textbf{$m \times n$} & \textbf{MILP\_SCIP} & \textbf{capopt (multi)} & \textbf{Greedy\_1} & \textbf{Greedy\_2} & \textbf{LS\_Greedy\_1 (Gap)} & \textbf{LS\_Greedy\_2 (Gap)} & \textbf{Best LS Gap} \\
+    \midrule
+    \texttt{cap61}  & $16 \times 50$ & 932,615.75   & 932,615.75   & 1,175,183.43 & 951,373.43   & 932,615.75 (0.00\%)   & 932,615.75 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap62}  & $16 \times 50$ & 977,799.40   & 977,799.40   & 1,190,183.43 & 1,067,595.01 & 977,799.40 (0.00\%)   & 977,799.40 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap63}  & $16 \times 50$ & 1,014,099.61 & 1,014,062.05 & 1,205,183.43 & 1,148,294.13 & 1,014,099.61 (0.00\%) & 1,014,099.61 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap64}  & $16 \times 50$ & 1,053,197.44 & 1,045,650.25 & 1,227,683.43 & 1,268,934.55 & 1,055,801.24 (0.25\%) & 1,059,264.85 (0.58\%) & \textbf{0.25\%} \\
+    \texttt{cap71}  & $16 \times 50$ & 932,615.75   & 932,615.75   & 1,248,142.90 & 961,206.71   & 932,615.75 (0.00\%)   & 932,615.75 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap72}  & $16 \times 50$ & 977,799.40   & 977,799.40   & 1,248,142.90 & 1,003,078.40 & 977,799.40 (0.00\%)   & 977,799.40 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap73}  & $16 \times 50$ & 1,010,641.45 & 1,010,641.45 & 1,248,142.90 & 1,023,841.38 & 1,012,476.98 (0.18\%) & 1,012,476.98 (0.18\%) & \textbf{0.18\%} \\
+    \texttt{cap74}  & $16 \times 50$ & 1,034,976.98 & 1,034,976.98 & 1,248,142.90 & 1,038,841.38 & 1,034,976.98 (0.00\%) & 1,034,976.98 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap91}  & $25 \times 50$ & 796,648.44   & 796,648.44   & 1,120,207.73 & 813,466.55   & 797,508.73 (0.11\%)   & 796,648.44 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap92}  & $25 \times 50$ & 858,109.33   & 855,733.50   & 1,135,207.73 & 894,669.71   & 858,697.25 (0.07\%)   & 858,697.25 (0.07\%)   & \textbf{0.07\%} \\
+    \texttt{cap93}  & $25 \times 50$ & 900,760.11   & 896,617.54   & 1,150,207.73 & 964,888.54   & 901,941.25 (0.13\%)   & 915,156.39 (1.60\%)   & \textbf{0.13\%} \\
+    \texttt{cap94}  & $25 \times 50$ & 950,608.43   & 946,051.33   & 1,172,707.73 & 1,046,787.18 & 951,375.04 (0.08\%)   & 964,590.18 (1.47\%)   & \textbf{0.08\%} \\
+    \texttt{cap101} & $25 \times 50$ & 796,648.44   & 796,648.44   & 1,248,142.90 & 813,466.55   & 797,508.73 (0.11\%)   & 796,648.44 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap102} & $25 \times 50$ & 854,704.20   & 854,704.20   & 1,248,142.90 & 871,406.36   & 854,704.20 (0.00\%)   & 854,704.20 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap103} & $25 \times 50$ & 893,782.11   & 893,782.11   & 1,248,142.90 & 920,972.96   & 895,027.19 (0.14\%)   & 894,008.14 (0.03\%)   & \textbf{0.03\%} \\
+    \texttt{cap104} & $25 \times 50$ & 928,941.75   & 928,941.75   & 1,248,142.90 & 951,164.35   & 928,941.75 (0.00\%)   & 928,941.75 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap121} & $50 \times 50$ & 793,439.56   & 793,439.56   & 1,120,207.73 & 813,466.55   & 794,299.85 (0.11\%)   & 794,299.85 (0.11\%)   & \textbf{0.11\%} \\
+    \texttt{cap122} & $50 \times 50$ & 854,900.45   & 852,524.63   & 1,135,207.73 & 894,669.71   & 855,488.38 (0.07\%)   & 855,488.38 (0.07\%)   & \textbf{0.07\%} \\
+    \texttt{cap123} & $50 \times 50$ & 898,266.08   & 895,302.33   & 1,150,207.73 & 964,888.54   & 898,266.08 (0.00\%)   & 900,054.71 (0.20\%)   & \textbf{0.00\%} \\
+    \texttt{cap124} & $50 \times 50$ & 950,608.43   & 946,051.33   & 1,172,707.73 & 1,046,787.18 & 951,375.04 (0.08\%)   & 967,130.83 (1.74\%)   & \textbf{0.08\%} \\
+    \texttt{cap131} & $50 \times 50$ & 793,439.56   & 793,439.56   & 1,248,142.90 & 813,466.55   & 794,299.85 (0.11\%)   & 794,299.85 (0.11\%)   & \textbf{0.11\%} \\
+    \texttt{cap132} & $50 \times 50$ & 851,495.33   & 851,495.33   & 1,248,142.90 & 871,406.36   & 851,495.33 (0.00\%)   & 851,495.33 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap133} & $50 \times 50$ & 893,076.71   & 893,076.71   & 1,248,142.90 & 920,972.96   & 894,095.76 (0.11\%)   & 893,076.71 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap134} & $50 \times 50$ & 928,941.75   & 928,941.75   & 1,248,142.90 & 951,164.35   & 928,941.75 (0.00\%)   & 928,941.75 (0.00\%)   & \textbf{0.00\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Local Search Move Contributions}
+Table~\ref{tab:moves} summarizes average iteration counts and the frequency of each VND neighborhood move across the 24 feasible instances.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Local search iteration counts and move contributions (24 feasible instances).}
+  \label{tab:moves}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Variant} & \textbf{Avg Iterations} & \textbf{\texttt{reassign} (Move 1)} & \textbf{\texttt{close} (Move 2)} & \textbf{\texttt{open} (Move 3)} & \textbf{\texttt{swap} (Move 4)} \\
+    \midrule
+    \texttt{LS\_Greedy\_1} & 17.42 & 225 moves (12/24 inst.) & 4 moves (4/24 inst.) & 157 moves (24/24 inst.) & 8 moves (8/24 inst.) \\
+    \texttt{LS\_Greedy\_2} & 9.46  & 115 moves (15/24 inst.) & 4 moves (4/24 inst.) & 66 moves (24/24 inst.)  & 18 moves (14/24 inst.) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\clearpage
+\subsection{Graphical Comparisons}
+Figures~\ref{fig:optimality_gap}--\ref{fig:cost_breakdown} visualize optimality gaps, logarithmic runtime scaling, local-search improvements over the initial greedy solutions, and mean cost composition.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{results/figures/optimality_gap.png}
+  \caption{Average optimality gap relative to exact MILP (SCIP) by problem set.}
+  \label{fig:optimality_gap}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{results/figures/runtime_comparison.png}
+  \caption{Average total runtime by problem set (logarithmic scale).}
+  \label{fig:runtime_comparison}
+\end{figure}
+
+\clearpage
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.90\linewidth]{results/figures/greedy_vs_ls_improvement.png}
+  \caption{Cost reduction achieved by VND local search relative to each initial greedy solution.}
+  \label{fig:greedy_vs_ls}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{results/figures/cost_breakdown.png}
+  \caption{Average cost breakdown across the 24 feasible OR-Library instances.}
+  \label{fig:cost_breakdown}
+  \vspace{4pt}
+  \parbox{0.92\linewidth}{\footnotesize\textit{Note:} Although the title generated by \texttt{analyze.py} on \texttt{cost\_breakdown.png} reads ``Across All 37 OR-Library Instances'', pandas \texttt{.mean()} excludes the 13 infeasible \texttt{NaN} rows, so the bars reflect the mean over the 24 feasible instances.}
+\end{figure}
+
+% ------------------------------------------------------------
+\section{Discussion}
+
+\subsection{Solution Quality and Runtime Trade-Off}
+The exact solver \texttt{MILP\_SCIP} resolved all 37 instances to proven status without timeouts, averaging 0.174\,s overall and 0.248\,s across feasible instances, with a worst-case runtime of 1.832\,s on \texttt{cap124}. Observed runtimes correlate more strongly with problem tightness and fixed-cost structure than with raw $m \times n$ dimension alone: sets~IX and~XII required 0.57--0.66\,s on average, peaking at 1,725--3,530 B\&B iterations on \texttt{cap94} and \texttt{cap124}. In comparison, \texttt{Greedy\_2} runs roughly 480$\times$ faster than \texttt{MILP\_SCIP} on feasible instances (0.51\,ms vs.\ 247.8\,ms). Including initialization overhead, \texttt{LS\_Greedy\_1} and \texttt{LS\_Greedy\_2} average 17.5\,ms and 15.0\,ms (approximately 14$\times$--16$\times$ faster than \texttt{MILP\_SCIP}, peaking at 48.0\,ms) while closing nearly the entire optimality gap.
+
+\subsection{Comparison of Greedy Initializations Before and After Local Search}
+Prior to local search, \texttt{Greedy\_2} consistently outperforms \texttt{Greedy\_1}, recording a 5.02\% average gap (median 2.81\%) compared to 33.03\% (median 32.54\%). The primary limitation of \texttt{Greedy\_1} is pronounced under-opening, averaging 2.50 open sites against an optimal average of 9.38. In sets~VII, X, and~XIII, the presence of a zero-fixed-cost facility ($f_i = 0$) yields an infinite ratio $\text{benefit}_i / f_i = +\infty$, causing \texttt{Greedy\_1} to open only a single facility (\texttt{fixed\_cost = 0.0}, \texttt{service\_cost = 1,248,142.90}, and gaps reaching 57.31\%).
+
+This ranking reverses on average optimality gap after VND refinement. Although \texttt{LS\_Greedy\_2} attains exact optimality slightly more often (13/24 instances, median 0.00\%) than \texttt{LS\_Greedy\_1} (11/24 instances, median 0.07\%), \texttt{LS\_Greedy\_1} produces an average gap approximately 4$\times$ lower (0.0644\% vs.\ 0.2560\%) and a worst-case gap approximately 7$\times$ lower (0.2472\% vs.\ 1.7381\%). On high-fixed-cost instances (\texttt{cap93}, \texttt{cap94}, and \texttt{cap124}), \texttt{LS\_Greedy\_2} becomes trapped at 1.47\%--1.74\% above optimum, whereas \texttt{LS\_Greedy\_1} incrementally expands from fewer initial facilities via Move~3 and stays within 0.08\%--0.13\%. Combining both starting solutions (retaining the better outcome at roughly 32.5\,ms combined per feasible instance) achieves 14/24 exact optima, a 0.0459\% average gap, and a 0.2472\% maximum gap.
+
+\subsection{Neighborhood Move Contributions}
+Move~3 (\texttt{open}) fired on all 24 feasible instances for both variants (157 total moves in \texttt{LS\_Greedy\_1} and 66 in \texttt{LS\_Greedy\_2}), reflecting the fact that both constructive heuristics under-open relative to the optimum. Move~1 (\texttt{reassign}) accounted for the largest total move volume (225 and 115 moves), refining customer allocations across open sites; notably, on sets~VII, X, and~XIII where \texttt{Greedy\_1} opened a single facility, \texttt{LS\_Greedy\_1} converged exclusively through \texttt{open} (plus occasional \texttt{close} or \texttt{swap}) moves, with zero standalone \texttt{reassign} moves. Move~4 (\texttt{swap}) triggered on 14/24 instances for \texttt{LS\_Greedy\_2} and 8/24 instances for \texttt{LS\_Greedy\_1}, confirming its utility for escaping local optima left by Moves~1--3. Move~2 (\texttt{close}) fired four times in each variant, eliminating redundant facilities introduced by earlier steps.
+
+\subsection{Single-Source versus Multi-Source Optimal Costs}
+Under single-source constraints, 13 of the 37 instances (\texttt{cap41}--\texttt{44}, \texttt{cap51}, \texttt{cap81}--\texttt{84}, and \texttt{cap111}--\texttt{114}) are infeasible, indicating that tight facility capacities require demand splitting in those test sets. Among the 24 feasible instances, 16 exhibit identical single-source and multi-source optimal costs (0.0000\% difference). Only 8 instances incur a strict penalty when split deliveries are disallowed: \texttt{cap63} (+0.0037\%), \texttt{cap92} (+0.2776\%), \texttt{cap122} (+0.2787\%), \texttt{cap123} (+0.3310\%), \texttt{cap93} (+0.4620\%), \texttt{cap94} (+0.4817\%), \texttt{cap124} (+0.4817\%), and \texttt{cap64} (+0.7218\%).
+
+% ------------------------------------------------------------
+\section{Conclusion and Limitations}
+
+On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools with the SCIP backend resolves every feasible instance to proven optimality in under 2 seconds and proves infeasibility in less than 0.07\,s. For substantially larger networks or latency-constrained decision loops, multi-start VND local search (Moves~1--4 with verified incremental $\Delta$-evaluation) initialized from both \texttt{Greedy\_1} and \texttt{Greedy\_2} attains an average optimality gap of 0.0459\% (worst case 0.2472\%) in approximately 33\,ms combined.
+
+Several limitations motivate future work. First, refining \texttt{Greedy\_1} to evaluate net marginal value ($\text{benefit}_i - f_i$), or to handle zero-fixed-cost facilities without prematurely absorbing all demand, would reduce its initial optimality gap. Second, incorporating Iterated Local Search (ILS) perturbations, Tabu Search, or multi-exchange neighborhoods (Ahuja et~al., 2004) may close the remaining 0.05\% gap observed on instances such as \texttt{cap64} and \texttt{cap73}. Finally, extending the benchmark suite to larger OR-Library instances (\texttt{capa}, \texttt{capb}, and \texttt{capc}, of size $100 \times 1000$) and Holmberg instances would further evaluate the scalability trade-off between exact MILP and VND local search.
+
+% ------------------------------------------------------------
+\section{References}
+
+\begin{enumerate}
+  \item Ahuja, R.~K., Orlin, J.~B., Pallottino, S., Scaparra, M.~P., and Scutell\`a, M.~G. (2004). \textit{A multi-exchange heuristic for the single-source capacitated facility location problem}. Management Science, 50(6), 749--760. \href{https://pubsonline.informs.org/doi/10.1287/mnsc.1030.0193}{INFORMS PubsOnLine} | \href{https://commalab.di.unipi.it/datasets/mex/}{CommaLAB overview}
+
+  \item Albanese, N.~C. (2023, February 28). \textit{Optimization: Capacitated facility location problem in Python}. Towards Data Science. \href{https://towardsdatascience.com/optimization-capacitated-facility-location-problem-in-python-57c08f259fe0/}{Article}
+
+  \item angee. (n.d.). \textit{capacitated\_facility\_location} [Software repository]. GitHub. \href{https://github.com/angee/capacitated_facility_location}{GitHub}
+
+  \item Bakker, H., Guastaroba, G., Nickel, S., and Speranza, M.~G. (2025). \textit{Enhancing kernel search with pattern recognition: The single-source capacitated facility location problem}. arXiv preprint arXiv:2512.08576. \href{https://arxiv.org/html/2512.08576v1}{arXiv:2512.08576}
+
+  \item Beasley, J.~E. (1988). \textit{An algorithm for solving large capacitated warehouse location problems}. European Journal of Operational Research, 33(3), 314--325. \href{https://ideas.repec.org/a/eee/ejores/v33y1988i3p314-325.html}{IDEAS/RePEc}
+
+  \item Beasley, J.~E. (n.d.). \textit{OR-Library: Capacitated warehouse location} [Dataset]. Brunel University London. \href{https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html}{capinfo.html}
+
+  \item Beck, Y. (n.d.). \textit{k-delete-recoverable-robust-methods} [Software repository]. GitHub. \href{https://github.com/YasmineBeck/k-delete-recoverable-robust-methods}{GitHub}
+
+  \item Gadegaard, S.~L. (n.d.). \textit{SSCFLPsolver} [Software repository]. GitHub. \href{https://github.com/SuneGadegaard/SSCFLPsolver}{GitHub}
+
+  \item Gadegaard, S.~L., Klose, A., and Nielsen, L.~R. (2018). \textit{An improved cut-and-solve algorithm for the single-source capacitated facility location problem}. Aarhus University. \href{https://pure.au.dk/ws/files/165165328/Gadegaard_2018_An_improved_cut_and_solve_algorithm_for_the_single_source.pdf}{PDF}
+
+  \item Google Developers. (n.d.). \textit{OR-Tools: CP-SAT solver}. \href{https://developers.google.com/optimization/cp/cp_solver}{Documentation}
+
+  \item Google Developers. (n.d.). \textit{OR-Tools: Solving a MIP problem}. \href{https://developers.google.com/optimization/mip/mip_example}{Documentation}
+
+  \item Google Developers. (n.d.). \textit{OR-Tools: Using arrays to define a model}. \href{https://developers.google.com/optimization/mip/mip_var_array}{Documentation}
+
+  \item Guastaroba, G., and Speranza, M.~G. (2014). \textit{A heuristic for BILP problems: The single source capacitated facility location problem}. European Journal of Operational Research, 238(2), 438--450. \href{https://www.math.wm.edu/~rrkinc/homework/NLT/CFLPejor2014.pdf}{PDF}
+
+  \item Holmberg, K., R\"onnqvist, M., and Yuan, D. (1999). \textit{An exact algorithm for the capacitated facility location problems with single sourcing}. European Journal of Operational Research, 113(3), 544--559. \href{https://ideas.repec.org/a/eee/ejores/v113y1999i3p544-559.html}{IDEAS/RePEc}
+
+  \item Kong, Y. (2021). \textit{A matheuristic algorithm for the single-source capacitated facility location problem and its variants}. arXiv preprint arXiv:2112.12974. \href{https://arxiv.org/abs/2112.12974}{arXiv:2112.12974}
+
+  \item Krupke, D. (n.d.). \textit{The CP-SAT primer: Using and understanding Google OR-Tools' CP-SAT solver}. TU Braunschweig. \href{https://d-krupke.github.io/cpsat-primer/}{Guide}
+
+  \item Learn Graph Theory. (n.d.). \textit{Facility location problem}. \href{https://learngraphtheory.org/articles/facility-location.html}{Article}
+
+  \item manualrg. (n.d.). \textit{Optimization} [Software repository]. GitHub. \href{https://github.com/manualrg/Optimization}{GitHub}
+
+  \item OR@Brescia. (n.d.). \textit{Single source capacitated facility location problem} [Dataset]. University of Brescia. \href{https://or-brescia.unibs.it/instances/instances_sscflp}{instances\_sscflp}
+
+  \item Saravanan, J. (n.d.). \textit{Facility-Location-Problems} [Software repository]. GitHub. \href{https://github.com/JeevaSaravanan/Facility-Location-Problems}{GitHub}
+\end{enumerate}
+
+\end{document}

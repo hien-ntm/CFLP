@@ -4,4 +4,14 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.zip
-data/*.txt
+
+# LaTeX build files (keeps sscflp_report.pdf and sscflp_report.tex)
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
