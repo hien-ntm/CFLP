@@ -1,6 +1,6 @@
 # Single-Source Capacitated Facility Location Problem (SSCFLP): Exact MILP, Greedy, and Local Search Comparison
 
-> **Status**: Complete. All 37 standard OR-Library instances (`cap41`–`cap134`) were benchmarked using Google OR-Tools (`SCIP`), Greedy 1, Greedy 2, and Variable Neighborhood Descent Local Search (Moves 1–4). Results, summary CSVs, and charts are stored in [`results/`](results/).
+> All 37 standard OR-Library instances (`cap41`–`cap134`) were benchmarked using Google OR-Tools (`SCIP`), Greedy 1, Greedy 2, and Variable Neighborhood Descent Local Search (Moves 1–4). Results, summary CSVs, and charts are stored in [`results/`](results/).
 
 ---
 
