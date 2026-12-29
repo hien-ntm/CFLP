@@ -16,7 +16,7 @@ Implementation and benchmark comparison for the **Single-Source Capacitated Faci
 
 ## Dataset
 
-All **37 standard OR-Library instances** (`cap41`–`cap44`, `cap51`, `cap61`–`cap64`, `cap71`–`cap74`, `cap81`–`cap84`, `cap91`–`cap94`, `cap101`–`cap104`, `cap111`–`cap114`, `cap121`–`cap124`, `cap131`–`cap134`) from: https://people.brunel.ac.uk/\~mastjjb/jeb/orlib/capinfo.html
+All **37 standard OR-Library instances** (`cap41`–`cap44`, `cap51`, `cap61`–`cap64`, `cap71`–`cap74`, `cap81`–`cap84`, `cap91`–`cap94`, `cap101`–`cap104`, `cap111`–`cap114`, `cap121`–`cap124`, `cap131`–`cap134`) from: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
 
 > **Important Note**: OR-Library's `capopt.txt` contains optimal values for the **multi-source** (fractional $x_{ij}$) CFLP. Because this assignment solves the **single-source** (binary $x_{ij} \in \{0, 1\}$) SSCFLP, our exact OR-Tools SCIP MILP solution is the primary optimality baseline (`milp_gap_pct`). `capopt.txt` is recorded purely for single-source vs. multi-source context.
 
