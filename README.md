@@ -32,6 +32,7 @@ All **37 standard OR-Library instances** (`cap41`–`cap44`, `cap51`, `cap61`–
 The full write-up is available in [sscflp_report.pdf](sscflp_report.pdf) (LaTeX source in `sscflp_report.tex`).
 
 ## Quickstart & Full Reproduction
+**Python requirement:** Python 3.12 or newer (tested on Python 3.12.10; pinned `numpy==2.6.0` supports Python 3.12–3.15, and `ortools==9.15.6755` supports Python 3.12–3.14).
 
 ```bash
 cd CFLP
