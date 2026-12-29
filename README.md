@@ -104,6 +104,6 @@ SSCFLP/
 ├── HUST_logo.png                            # University logo used on the report cover page
 ├── README.md
 ├── requirements.txt
-├── sscflp_report.pdf                        # Compiled final report
-└── sscflp_report.tex                        # LaTeX source for the final report
+├── report.pdf                               # Compiled final report
+└── report.tex                               # LaTeX source for the final report
 ```
