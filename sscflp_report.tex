@@ -4,6 +4,7 @@
 \usepackage[T5,T1]{fontenc}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{mathptmx}
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -12,6 +13,7 @@
 \usepackage{fancyhdr}
 \usepackage{caption}
 \usepackage{listings}
+\usepackage{float}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage[protrusion=false]{microtype}
@@ -38,9 +40,6 @@
 
 % Helper for Vietnamese names under pdfLaTeX (T5 encoding)
 \newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
-
-% Placeholder marker for numbers that must be filled from the owner's local run
-\newcommand{\tbd}[1]{\textcolor{red!70!black}{\textbf{[TBD: #1]}}}
 
 % Clean black academic section headings
 \makeatletter
@@ -159,11 +158,14 @@
 \pagenumbering{roman}
 
 \begin{abstract}
-\noindent This report presents an empirical comparison of exact and heuristic methods for the Single-Source Capacitated Facility Location Problem (SSCFLP), implemented and evaluated across all 37 standard OR-Library benchmark instances (\texttt{cap41}--\texttt{cap134}). The study evaluates: an exact binary Mixed-Integer Linear Programming (MILP) formulation solved via Google OR-Tools with the SCIP backend; three constructive greedy variants (the original \texttt{Greedy\_1} with a static worst-case baseline, an updated-baseline variant \texttt{Greedy\_1\_v2} allowing migrations, and hardest-customer-first \texttt{Greedy\_2}); steepest-descent Variable Neighborhood Descent (VND) local search across five neighborhood moves (adding pairwise customer exchange as Move~5, with a 4-move ablation); multi-seed Iterated Local Search (ILS) across three starts and five seeds (42--46); and a feasibility-repair operator evaluated on tight-capacity random instances. Of the 37 OR-Library instances, 24 are feasible under single-source assignment while 13 (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible because the largest single customer demand ($d_j = 12{,}912$) strictly exceeds every facility's capacity ($5{,}000$ or $10{,}000$). In the verified baseline run, SCIP solves all 37 instances to proven status without timeouts, averaging 0.174\,s overall (0.248\,s on feasible instances), while \texttt{Greedy\_1} suffers a 33.03\% average gap primarily because its savings baseline is never updated to reflect opened facilities. \tbd{Replace with summary numbers for Greedy\_1\_v2, 5-move VND vs.\ 4-move ablation, 5-seed ILS, and tight-capacity stress test from your local run.}
+\noindent This report presents an empirical comparison of exact and heuristic methods for the Single-Source Capacitated Facility Location Problem (SSCFLP), implemented and evaluated across all 37 standard OR-Library benchmark instances (\texttt{cap41}--\texttt{cap134}). The study evaluates: an exact binary Mixed-Integer Linear Programming (MILP) formulation solved via Google OR-Tools with the SCIP backend; three constructive greedy variants (the original \texttt{Greedy\_1} with a static worst-case baseline, an updated-baseline variant \texttt{Greedy\_1\_v2} allowing migrations, and hardest-customer-first \texttt{Greedy\_2}); steepest-descent Variable Neighborhood Descent (VND) local search across five neighborhood moves (adding pairwise customer exchange as Move~5, with a 4-move ablation); multi-seed Iterated Local Search (ILS) across three starts and five seeds (42--46); and a feasibility-repair operator evaluated on tight-capacity random instances. Of the 37 OR-Library instances, 24 are feasible under single-source assignment while 13 (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible because the largest single customer demand ($d_j = 12{,}912$) strictly exceeds every facility's capacity ($5{,}000$ or $10{,}000$). In the verified baseline run, SCIP solves all 37 instances to proven status without timeouts, averaging 0.174\,s overall (0.248\,s on feasible instances), while \texttt{Greedy\_1} suffers a 33.03\% average gap primarily because its savings baseline is never updated to reflect opened facilities. In the updated 5-move benchmark run (Python~3.12.10, OR-Tools~9.15.6755), SCIP averages 0.217\,s on the 24 feasible instances (0.155\,s across all 37), while updating the savings baseline in \texttt{Greedy\_1\_v2} slashes the standalone gap from 33.03\% to 0.94\% (4/24 optima). After 5-move VND, \texttt{LS\_Greedy\_1} attains a 0.0644\% mean gap (11/24 optima), \texttt{LS\_Greedy\_1\_v2} attains 0.0929\% (12/24 optima), and \texttt{LS\_Greedy\_2} attains 0.2250\% (13/24 optima; down from 0.2560\% with 4 moves, as Move~5 triggered 3 times on 3 instances). Across 5 seeds (42--46) and 100 iterations, ILS improves mean gaps to 0.0202\%--0.0260\% (18--21 optima per seed) at 0.818--0.877\,s per run---slower than exact SCIP on these $m \le 50, n = 50$ instances. On tight-capacity random $8 \times 25$ stress tests (100 MILP-feasible instances per slack), feasibility repair reduces \texttt{Greedy\_1}/\texttt{Greedy\_1\_v2}/\texttt{Greedy\_2} failures from 96/100/6 to 61/57/0 at slack~1.05, from 56/78/0 to 9/4/0 at slack~1.10, and from 0/8/0 to 0/0/0 at slack~1.20.
 \end{abstract}
 
 \clearpage
+\begingroup
+\renewcommand{\baselinestretch}{0.96}\selectfont
 \tableofcontents
+\endgroup
 \clearpage
 
 \listoffigures
@@ -266,7 +268,9 @@ The computational experiments evaluate all 37 standard instances from the OR-Lib
 \notebox{Methodological Caveat}{The published OR-Library reference file \texttt{capopt.txt} reports optimal objective values for the multi-source (fractional $x_{ij} \in [0, 1]$) Capacitated Facility Location Problem. By contrast, this study solves the single-source (binary $x_{ij} \in \{0, 1\}$) SSCFLP. All 13 instances in sets IV, V, VIII, and XI are provably infeasible under single-source assignment because the largest single customer has demand $d_j = 12{,}912$, which strictly exceeds every facility's capacity ($s_i = 5{,}000$ in IV, VIII, XI; $s_i = 10{,}000$ in V). The exact OR-Tools SCIP MILP objective therefore serves as the primary optimality baseline (\texttt{milp\_gap\_pct}), whereas \texttt{capopt.txt} is used solely to quantify the single-source vs.\ multi-source cost difference (\texttt{single\_vs\_multi\_pct}).}
 
 \subsection{Hardware and Software Environment}
-\begin{table}[!htbp]
+Table~\ref{tab:env} lists the local hardware and software configuration used to execute all benchmarks, ablation runs, ILS experiments, and stress tests.
+
+\begin{table}[H]
   \centering
   \caption{Benchmark execution environment (recorded on the local machine running the experiments).}
   \label{tab:env}
@@ -274,11 +278,11 @@ The computational experiments evaluate all 37 standard instances from the OR-Lib
     \toprule
     \textbf{Component} & \textbf{Specification} \\
     \midrule
-    CPU                & \tbd{output of \texttt{lscpu} / Task Manager / System Information} \\
-    RAM                & \tbd{output of \texttt{free -h} / installed memory} \\
-    Operating System   & \tbd{exact OS and version} \\
-    Python Version     & \tbd{output of \texttt{python --version}} \\
-    Key Libraries      & \tbd{pinned versions from \texttt{pip freeze} (\texttt{ortools}, \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib})} \\
+    CPU                & 13th Gen Intel Core i5-13420H (8 cores, 12 logical processors) \\
+    RAM                & 15.6\,GB usable (16\,GB installed) \\
+    Operating System   & Microsoft Windows 11 Home Single Language (10.0.26300) \\
+    Python Version     & Python 3.12.10 \\
+    Key Libraries      & \texttt{ortools==9.15.6755}, \texttt{numpy==2.6.0}, \texttt{pandas==3.1.2}, \texttt{matplotlib==3.11.2}, \texttt{pytest==9.2.0} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -294,7 +298,7 @@ The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google 
 \subsection{Constructive Greedy Heuristics}
 Three constructive heuristics are implemented in \texttt{src/greedy.py}. The original \texttt{Greedy\_1} and \texttt{Greedy\_2} implementations remain unchanged from the baseline, and \texttt{Greedy\_1\_v2} is added as a comparison variant.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{\texttt{Greedy\_1}: Facility Value Ratio with Static Baseline (\texttt{greedy\_1\_value\_ratio})}
 \label{alg:g1}
 \begin{algorithmic}[1]
@@ -321,7 +325,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithmic}
 \end{algorithm}
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{\texttt{Greedy\_1\_v2}: Facility Value Ratio with Dynamic Baseline (\texttt{greedy\_1\_v2\_reassign})}
 \label{alg:g1v2}
 \begin{algorithmic}[1]
@@ -352,7 +356,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithmic}
 \end{algorithm}
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{\texttt{Greedy\_2}: Hardest Customers First (\texttt{greedy\_2\_hard\_customers})}
 \label{alg:g2}
 \begin{algorithmic}[1]
@@ -370,7 +374,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithm}
 
 \subsection{Variable Neighborhood Descent Local Search}
-Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{de4.pdf}; \textbf{Move~5 (\texttt{exchange})}, \textbf{ILS}, and \textbf{repair} are extensions beyond \texttt{de4.pdf} motivated by the SSCFLP local-search literature~\cite{ahuja2004}.
+Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{de4.pdf}; Move~5 (\texttt{exchange}), ILS, and repair are extensions beyond \texttt{de4.pdf} motivated by the SSCFLP local-search literature~\cite{ahuja2004}.
 
 \begin{enumerate}
   \item \textbf{Move 1 (\texttt{reassign}).} Transfers customer $j$ from open facility $i$ to open facility $k \neq i$ with $r_k \ge d_j$:
@@ -394,7 +398,7 @@ Starting from each feasible greedy solution, a steepest-descent Variable Neighbo
 
 Every accepted move asserts that the incremental $\Delta$ matches the updated total objective within relative tolerance $10^{-4}$. Move~5 is enabled by default in the main benchmark (\texttt{use\_exchange=True}) and disabled via \texttt{--no-exchange} for the 4-move ablation study.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{Steepest-Descent VND Local Search (\texttt{local\_search})}
 \label{alg:vnd}
 \begin{algorithmic}[1]
@@ -420,7 +424,7 @@ Every accepted move asserts that the incremental $\Delta$ matches the updated to
 \subsection{Iterated Local Search (Extension Beyond \texttt{de4.pdf})}
 Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly closing one open facility, opening one random closed facility (if any exist), greedily reassigning dropped customers (largest demand first, cheapest feasible fit), and rerunning 5-move VND. Only strictly improving solutions are accepted. Experiments in \texttt{src/ils\_experiment.py} evaluate all three starts (\texttt{Greedy\_1}, \texttt{Greedy\_1\_v2}, \texttt{Greedy\_2}) across five seeds ($42$--$46$) for 100 iterations each, reporting the mean and range across seeds rather than a single best seed.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{Iterated Local Search (\texttt{iterated\_local\_search})}
 \label{alg:ils}
 \begin{algorithmic}[1]
@@ -443,7 +447,7 @@ Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly c
 \subsection{Feasibility Repair (Extension Beyond \texttt{de4.pdf})}
 Algorithm~\ref{alg:repair} (\texttt{src/repair.py}) repairs partial assignments produced when a greedy heuristic gets stuck under tight capacities. Feasible inputs are returned unchanged.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
 \caption{Feasibility Repair for Stuck Greedy Solutions (\texttt{repair})}
 \label{alg:repair}
 \begin{algorithmic}[1]
@@ -463,7 +467,7 @@ Algorithm~\ref{alg:repair} (\texttt{src/repair.py}) repairs partial assignments 
 \subsection{Worst-Case Time Complexity}
 Table~\ref{tab:complexity} summarizes the worst-case time complexity of each heuristic component for $m = |I|$ candidate facilities and $n = |J|$ customers, verified directly against the source code.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering
   \caption{Worst-case time complexity of each implemented heuristic component ($m$ facilities, $n$ customers).}
   \label{tab:complexity}
@@ -488,9 +492,9 @@ Table~\ref{tab:complexity} summarizes the worst-case time complexity of each heu
 \section{Verification and Reproducibility}
 
 \subsection{Unit Testing}
-Executing \texttt{python -m unittest discover -s tests -v} passes all \textbf{10 automated unit tests} (5 core tests in \texttt{tests/test\_sscflp.py} and 5 extension tests in \texttt{tests/test\_improvements.py}), summarized in Table~\ref{tab:unit_tests}.
+Executing \texttt{python -m unittest discover -s tests -v} passes all 10 automated unit tests (5 core tests in \texttt{tests/test\_sscflp.py} and 5 extension tests in \texttt{tests/test\_improvements.py}), summarized in Table~\ref{tab:unit_tests}.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering
   \caption{Summary of all 10 automated unit tests.}
   \label{tab:unit_tests}
@@ -513,6 +517,7 @@ Executing \texttt{python -m unittest discover -s tests -v} passes all \textbf{10
 \end{table}
 
 \subsection{Reproduction Protocol}
+\begin{samepage}
 All results and figures are reproduced using the commands below (matching \texttt{README.md}):
 \begin{lstlisting}
 python -m venv .venv
@@ -525,12 +530,13 @@ python -m src.ils_experiment --data-dir data --results-dir results --iterations 
 python -m src.stress_test --results-dir results --target 100
 python -m src.analyze --results-dir results
 \end{lstlisting}
+\end{samepage}
 
 % ------------------------------------------------------------
 \clearpage
 \section{Experimental Results}
 
-All averages, gap statistics, open-facility counts, cost compositions, and plots in this section are computed strictly over the \textbf{24 MILP-feasible instances} (keeping the overall feasibility rate as 24/37). Verified baseline values come from the earlier 4-move local run; cells marked \tbd{local run} must be populated from the CSVs produced on the owner's machine.
+All averages, gap statistics, open-facility counts, cost compositions, and plots in this section are computed strictly over the 24 MILP-feasible instances (keeping the overall feasibility rate as 24/37). All values below come from the verified 5-move benchmark run (with the 4-move ablation run included for direct comparison).
 
 \subsection{Overall Performance Summary}
 \begin{table}[!htbp]
@@ -542,15 +548,15 @@ All averages, gap statistics, open-facility counts, cost compositions, and plots
     \toprule
     \textbf{Method} & \textbf{Feas./Total} & \textbf{Opt.\ Matches} & \textbf{Avg Gap (\%)} & \textbf{Med.\ Gap (\%)} & \textbf{Max Gap (\%)} & \textbf{Avg Time (s, feas.\ 24)} & \textbf{Avg Open} & \textbf{Avg LS Impr.\ (\%)} \\
     \midrule
-    \texttt{MILP\_SCIP} (baseline)       & 24 / 37 & 24 / 24 (ref.) & 0.0000 & 0.0000 & 0.0000 & 0.2478 & 9.38 & --- \\
-    \texttt{Greedy\_1} (baseline)        & 24 / 37 & 0 / 24         & 33.0329 & 32.5400 & 57.3079 & 0.0019 & 2.50 & --- \\
-    \texttt{Greedy\_1\_v2}               & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & --- \\
-    \texttt{Greedy\_2} (baseline)        & 24 / 37 & 0 / 24         & 5.0183  & 2.8138  & 20.4840 & 0.0005 & 6.79 & --- \\
-    \texttt{LS\_Greedy\_1} (4-move base) & 24 / 37 & 11 / 24        & 0.0644  & 0.0687  & 0.2472  & 0.0175 & 8.88 & 24.2895 \\
-    \texttt{LS\_Greedy\_1} (5-move)      & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_1\_v2} (5-move)  & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_2} (4-move base) & 24 / 37 & 13 / 24        & 0.2560  & 0.0000  & 1.7381  & 0.0150 & 9.08 & 4.3743 \\
-    \texttt{LS\_Greedy\_2} (5-move)      & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
+    \texttt{MILP\_SCIP}                  & 24 / 37 & 24 / 24 (ref.) & 0.0000  & 0.0000  & 0.0000  & 0.2171 & 9.38 & --- \\
+    \texttt{Greedy\_1}                   & 24 / 37 & 0 / 24         & 33.0329 & 32.5400 & 57.3079 & 0.0016 & 2.50 & --- \\
+    \texttt{Greedy\_1\_v2}               & 24 / 37 & 4 / 24         & 0.9444  & 0.4039  & 3.2033  & 0.0038 & 9.71 & --- \\
+    \texttt{Greedy\_2}                   & 24 / 37 & 0 / 24         & 5.0183  & 2.8138  & 20.4840 & 0.0005 & 6.79 & --- \\
+    \texttt{LS\_Greedy\_1} (4-move abl.) & 24 / 37 & 11 / 24        & 0.0644  & 0.0687  & 0.2472  & 0.0164 & 8.88 & 24.2895 \\
+    \texttt{LS\_Greedy\_1} (5-move)      & 24 / 37 & 11 / 24        & 0.0644  & 0.0687  & 0.2472  & 0.0162 & 8.88 & 24.2895 \\
+    \texttt{LS\_Greedy\_1\_v2} (5-move)  & 24 / 37 & 12 / 24        & 0.0929  & 0.0019  & 0.4912  & 0.0131 & 9.08 & 0.8335 \\
+    \texttt{LS\_Greedy\_2} (4-move abl.) & 24 / 37 & 13 / 24        & 0.2560  & 0.0000  & 1.7381  & 0.0143 & 9.08 & 4.3743 \\
+    \texttt{LS\_Greedy\_2} (5-move)      & 24 / 37 & 13 / 24        & 0.2250  & 0.0000  & 1.4599  & 0.0167 & 9.08 & 4.4027 \\
     \bottomrule
   \end{tabular}%
   }
@@ -568,12 +574,12 @@ For the four infeasible sets, \texttt{MILP\_SCIP} proved infeasibility in under 
     \toprule
     \textbf{Problem Set ($m \times n$)} & \textbf{MILP Time (s)} & \textbf{G1 Avg (\%)} & \textbf{G1\_v2 Avg (\%)} & \textbf{G2 Avg (\%)} & \textbf{LS\_G1 Avg (\%)} & \textbf{LS\_G1\_v2 Avg (\%)} & \textbf{LS\_G2 Avg (\%)} \\
     \midrule
-    VI ($16 \times 50$)   & 0.0916 & 20.7850 & \tbd{local} & 11.2279 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    VII ($16 \times 50$)  & 0.0354 & 26.3943 & \tbd{local} &  1.8326 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    IX ($25 \times 50$)   & 0.5746 & 30.9909 & \tbd{local} &  5.9022 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    X ($25 \times 50$)    & 0.0399 & 44.1789 & \tbd{local} &  2.3749 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    XII ($50 \times 50$)  & 0.6600 & 31.3459 & \tbd{local} &  6.1776 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    XIII ($50 \times 50$) & 0.0850 & 44.5025 & \tbd{local} &  2.5946 & \tbd{local} & \tbd{local} & \tbd{local} \\
+    VI ($16 \times 50$)   & 0.0886 & 20.7850 & 2.2782 & 11.2279 & 0.0618 & 0.0618 & 0.1440 \\
+    VII ($16 \times 50$)  & 0.0381 & 26.3943 & 0.1410 &  1.8326 & 0.0454 & 0.0454 & 0.0454 \\
+    IX ($25 \times 50$)   & 0.4258 & 30.9909 & 1.6599 &  5.9022 & 0.0971 & 0.1817 & 0.6683 \\
+    X ($25 \times 50$)    & 0.0561 & 44.1789 & 0.0989 &  2.3749 & 0.0618 & 0.0618 & 0.0063 \\
+    XII ($50 \times 50$)  & 0.6129 & 31.3459 & 1.3956 &  6.1776 & 0.0645 & 0.1509 & 0.4591 \\
+    XIII ($50 \times 50$) & 0.0813 & 44.5025 & 0.0929 &  2.5946 & 0.0556 & 0.0556 & 0.0271 \\
     \bottomrule
   \end{tabular}%
   }
@@ -591,14 +597,15 @@ Table~\ref{tab:ablation} compares 4-move VND (\texttt{--no-exchange}, \texttt{re
     \toprule
     \textbf{Method} & \textbf{4-Move Avg (\%)} & \textbf{4-Move Max (\%)} & \textbf{4-Move Opt.} & \textbf{5-Move Avg (\%)} & \textbf{5-Move Max (\%)} & \textbf{5-Move Opt.} & \textbf{Exchange Moves (Inst.)} \\
     \midrule
-    \texttt{LS\_Greedy\_1}     & 0.0644 & 0.2472 & 11 / 24 & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_1\_v2} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_2}     & 0.2560 & 1.7381 & 13 / 24 & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
+    \texttt{LS\_Greedy\_1}     & 0.0644 & 0.2472 & 11 / 24 & 0.0644 & 0.2472 & 11 / 24 & 0 (0/24) \\
+    \texttt{LS\_Greedy\_1\_v2} & 0.0929 & 0.4912 & 12 / 24 & 0.0929 & 0.4912 & 12 / 24 & 0 (0/24) \\
+    \texttt{LS\_Greedy\_2}     & 0.2560 & 1.7381 & 13 / 24 & 0.2250 & 1.4599 & 13 / 24 & 3 (3/24) \\
     \bottomrule
   \end{tabular}%
   }
 \end{table}
 
+\clearpage
 \subsection{Multi-Seed Iterated Local Search (ILS)}
 Table~\ref{tab:ils} reports ILS performance over 360 runs (24 feasible instances $\times$ 3 starts $\times$ 5 seeds 42--46, 100 iterations per run, Move~5 enabled), sourced from \texttt{results/ils\_summary.csv}. Mean, minimum, and maximum across seeds are reported rather than a single best seed.
 
@@ -606,15 +613,17 @@ Table~\ref{tab:ils} reports ILS performance over 360 runs (24 feasible instances
   \centering
   \caption{ILS performance across 5 seeds (42--46), 100 iterations per run, on the 24 feasible instances.}
   \label{tab:ils}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
     \textbf{ILS Start} & \textbf{Mean Avg Gap (\%)} & \textbf{Min--Max Avg Gap (\%)} & \textbf{Optima / Seed (Range)} & \textbf{Mean Runtime (s)} \\
     \midrule
-    \texttt{Greedy\_1}     & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{Greedy\_1\_v2} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{Greedy\_2}     & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
+    \texttt{Greedy\_1}     & 0.0202 & 0.0151--0.0241 & 18--20 (mean 18.8) & 0.8637 \\
+    \texttt{Greedy\_1\_v2} & 0.0260 & 0.0122--0.0417 & 18--21 (mean 19.2) & 0.8185 \\
+    \texttt{Greedy\_2}     & 0.0252 & 0.0193--0.0324 & 18--21 (mean 19.4) & 0.8765 \\
     \bottomrule
   \end{tabular}
+  }
 \end{table}
 
 \subsection{Tight-Capacity Stress Test and Repair}
@@ -624,54 +633,56 @@ Table~\ref{tab:stress} reports greedy failure counts before and after applying \
   \centering
   \caption{Failure counts (out of 100 MILP-feasible random $8 \times 25$ instances) before and after feasibility repair.}
   \label{tab:stress}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lccc}
     \toprule
     \textbf{Capacity Slack ($\sum s_i / \sum d_j$)} & \textbf{\texttt{Greedy\_1} (Pre $\to$ Post)} & \textbf{\texttt{Greedy\_1\_v2} (Pre $\to$ Post)} & \textbf{\texttt{Greedy\_2} (Pre $\to$ Post)} \\
     \midrule
-    1.05 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    1.10 & \tbd{local} & \tbd{local} & \tbd{local} \\
-    1.20 & \tbd{local} & \tbd{local} & \tbd{local} \\
+    1.05 & 96 $\to$ 61 & 100 $\to$ 57 & 6 $\to$ 0 \\
+    1.10 & 56 $\to$ 9  & 78 $\to$ 4   & 0 $\to$ 0 \\
+    1.20 & 0 $\to$ 0   & 8 $\to$ 0    & 0 $\to$ 0 \\
     \bottomrule
   \end{tabular}
+  }
 \end{table}
 
 \clearpage
-\subsection{Per-Instance Baseline Results (24 Feasible Instances)}
-Table~\ref{tab:per_instance} preserves the verified 4-move baseline per-instance table; \tbd{update with \texttt{Greedy\_1\_v2}, \texttt{LS\_Greedy\_1\_v2}, and 5-move columns from your new \texttt{results/benchmark\_results.csv}.}
+\subsection{Per-Instance Results (24 Feasible Instances, 5-Move VND)}
+Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from the verified 5-move benchmark run in \texttt{results/benchmark\_results.csv}.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Per-instance results on all 24 feasible OR-Library instances (4-move baseline).}
+  \caption{Per-instance results on all 24 feasible OR-Library instances (5-move VND with Move~5 exchange).}
   \label{tab:per_instance}
   \resizebox{\linewidth}{!}{%
-  \begin{tabular}{lcccccccc}
+  \begin{tabular}{lccccccccc}
     \toprule
-    \textbf{Instance} & \textbf{$m \times n$} & \textbf{MILP\_SCIP} & \textbf{capopt (multi)} & \textbf{Greedy\_1} & \textbf{Greedy\_2} & \textbf{LS\_Greedy\_1 (Gap)} & \textbf{LS\_Greedy\_2 (Gap)} & \textbf{Best(LS1,LS2)} \\
+    \textbf{Instance} & \textbf{$m \times n$} & \textbf{MILP\_SCIP} & \textbf{Greedy\_1} & \textbf{Greedy\_1\_v2} & \textbf{Greedy\_2} & \textbf{LS\_G1 (Gap)} & \textbf{LS\_G1\_v2 (Gap)} & \textbf{LS\_G2 (Gap)} & \textbf{Best(LS1,LS2)} \\
     \midrule
-    \texttt{cap61}  & $16 \times 50$ & 932,615.75   & 932,615.75   & 1,175,183.43 & 951,373.43   & 932,615.75 (0.00\%)   & 932,615.75 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap62}  & $16 \times 50$ & 977,799.40   & 977,799.40   & 1,190,183.43 & 1,067,595.01 & 977,799.40 (0.00\%)   & 977,799.40 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap63}  & $16 \times 50$ & 1,014,099.61 & 1,014,062.05 & 1,205,183.43 & 1,148,294.13 & 1,014,099.61 (0.00\%) & 1,014,099.61 (0.00\%) & \textbf{0.00\%} \\
-    \texttt{cap64}  & $16 \times 50$ & 1,053,197.44 & 1,045,650.25 & 1,227,683.43 & 1,268,934.55 & 1,055,801.24 (0.25\%) & 1,059,264.85 (0.58\%) & \textbf{0.25\%} \\
-    \texttt{cap71}  & $16 \times 50$ & 932,615.75   & 932,615.75   & 1,248,142.90 & 961,206.71   & 932,615.75 (0.00\%)   & 932,615.75 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap72}  & $16 \times 50$ & 977,799.40   & 977,799.40   & 1,248,142.90 & 1,003,078.40 & 977,799.40 (0.00\%)   & 977,799.40 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap73}  & $16 \times 50$ & 1,010,641.45 & 1,010,641.45 & 1,248,142.90 & 1,023,841.38 & 1,012,476.98 (0.18\%) & 1,012,476.98 (0.18\%) & \textbf{0.18\%} \\
-    \texttt{cap74}  & $16 \times 50$ & 1,034,976.98 & 1,034,976.98 & 1,248,142.90 & 1,038,841.38 & 1,034,976.98 (0.00\%) & 1,034,976.98 (0.00\%) & \textbf{0.00\%} \\
-    \texttt{cap91}  & $25 \times 50$ & 796,648.44   & 796,648.44   & 1,120,207.73 & 813,466.55   & 797,508.73 (0.11\%)   & 796,648.44 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap92}  & $25 \times 50$ & 858,109.33   & 855,733.50   & 1,135,207.73 & 894,669.71   & 858,697.25 (0.07\%)   & 858,697.25 (0.07\%)   & \textbf{0.07\%} \\
-    \texttt{cap93}  & $25 \times 50$ & 900,760.11   & 896,617.54   & 1,150,207.73 & 964,888.54   & 901,941.25 (0.13\%)   & 915,156.39 (1.60\%)   & \textbf{0.13\%} \\
-    \texttt{cap94}  & $25 \times 50$ & 950,608.43   & 946,051.33   & 1,172,707.73 & 1,046,787.18 & 951,375.04 (0.08\%)   & 964,590.18 (1.47\%)   & \textbf{0.08\%} \\
-    \texttt{cap101} & $25 \times 50$ & 796,648.44   & 796,648.44   & 1,248,142.90 & 813,466.55   & 797,508.73 (0.11\%)   & 796,648.44 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap102} & $25 \times 50$ & 854,704.20   & 854,704.20   & 1,248,142.90 & 871,406.36   & 854,704.20 (0.00\%)   & 854,704.20 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap103} & $25 \times 50$ & 893,782.11   & 893,782.11   & 1,248,142.90 & 920,972.96   & 895,027.19 (0.14\%)   & 894,008.14 (0.03\%)   & \textbf{0.03\%} \\
-    \texttt{cap104} & $25 \times 50$ & 928,941.75   & 928,941.75   & 1,248,142.90 & 951,164.35   & 928,941.75 (0.00\%)   & 928,941.75 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap121} & $50 \times 50$ & 793,439.56   & 793,439.56   & 1,120,207.73 & 813,466.55   & 794,299.85 (0.11\%)   & 794,299.85 (0.11\%)   & \textbf{0.11\%} \\
-    \texttt{cap122} & $50 \times 50$ & 854,900.45   & 852,524.63   & 1,135,207.73 & 894,669.71   & 855,488.38 (0.07\%)   & 855,488.38 (0.07\%)   & \textbf{0.07\%} \\
-    \texttt{cap123} & $50 \times 50$ & 898,266.08   & 895,302.33   & 1,150,207.73 & 964,888.54   & 898,266.08 (0.00\%)   & 900,054.71 (0.20\%)   & \textbf{0.00\%} \\
-    \texttt{cap124} & $50 \times 50$ & 950,608.43   & 946,051.33   & 1,172,707.73 & 1,046,787.18 & 951,375.04 (0.08\%)   & 967,130.83 (1.74\%)   & \textbf{0.08\%} \\
-    \texttt{cap131} & $50 \times 50$ & 793,439.56   & 793,439.56   & 1,248,142.90 & 813,466.55   & 794,299.85 (0.11\%)   & 794,299.85 (0.11\%)   & \textbf{0.11\%} \\
-    \texttt{cap132} & $50 \times 50$ & 851,495.33   & 851,495.33   & 1,248,142.90 & 871,406.36   & 851,495.33 (0.00\%)   & 851,495.33 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap133} & $50 \times 50$ & 893,076.71   & 893,076.71   & 1,248,142.90 & 920,972.96   & 894,095.76 (0.11\%)   & 893,076.71 (0.00\%)   & \textbf{0.00\%} \\
-    \texttt{cap134} & $50 \times 50$ & 928,941.75   & 928,941.75   & 1,248,142.90 & 951,164.35   & 928,941.75 (0.00\%)   & 928,941.75 (0.00\%)   & \textbf{0.00\%} \\
+    \texttt{cap61 } & $16 \times 50$ & 932,615.75 & 1,175,183.43 & 946,423.96 & 951,373.43 & 932,615.75 (0.00\%) & 932,615.75 (0.00\%) & 932,615.75 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap62 } & $16 \times 50$ & 977,799.40 & 1,190,183.43 & 996,732.34 & 1,067,595.01 & 977,799.40 (0.00\%) & 977,799.40 (0.00\%) & 977,799.40 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap63 } & $16 \times 50$ & 1,014,099.61 & 1,205,183.43 & 1,039,378.31 & 1,148,294.12 & 1,014,099.61 (0.00\%) & 1,014,099.61 (0.00\%) & 1,014,099.61 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap64 } & $16 \times 50$ & 1,053,197.44 & 1,227,683.43 & 1,086,934.44 & 1,268,934.55 & 1,055,801.24 (0.25\%) & 1,055,801.24 (0.25\%) & 1,059,264.85 (0.58\%) & \textbf{0.25\%} \\
+    \texttt{cap71 } & $16 \times 50$ & 932,615.75 & 1,248,142.90 & 932,615.75 & 961,206.71 & 932,615.75 (0.00\%) & 932,615.75 (0.00\%) & 932,615.75 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap72 } & $16 \times 50$ & 977,799.40 & 1,248,142.90 & 981,538.85 & 1,003,078.40 & 977,799.40 (0.00\%) & 977,799.40 (0.00\%) & 977,799.40 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap73 } & $16 \times 50$ & 1,010,641.45 & 1,248,142.90 & 1,012,476.97 & 1,023,841.38 & 1,012,476.97 (0.18\%) & 1,012,476.97 (0.18\%) & 1,012,476.97 (0.18\%) & \textbf{0.18\%} \\
+    \texttt{cap74 } & $16 \times 50$ & 1,034,976.97 & 1,248,142.90 & 1,034,976.97 & 1,038,841.38 & 1,034,976.97 (0.00\%) & 1,034,976.97 (0.00\%) & 1,034,976.97 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap91 } & $25 \times 50$ & 796,648.44 & 1,120,207.73 & 800,037.57 & 813,466.55 & 797,508.72 (0.11\%) & 797,508.72 (0.11\%) & 796,648.44 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap92 } & $25 \times 50$ & 858,109.32 & 1,135,207.73 & 867,008.38 & 894,669.71 & 858,697.25 (0.07\%) & 858,109.32 (0.00\%) & 858,697.25 (0.07\%) & \textbf{0.07\%} \\
+    \texttt{cap93 } & $25 \times 50$ & 900,760.11 & 1,150,207.73 & 920,444.38 & 964,888.54 & 901,941.25 (0.13\%) & 905,172.19 (0.49\%) & 913,008.01 (1.36\%) & \textbf{0.13\%} \\
+    \texttt{cap94 } & $25 \times 50$ & 950,608.43 & 1,172,707.73 & 979,049.49 & 1,046,787.18 & 951,375.04 (0.08\%) & 951,832.70 (0.13\%) & 962,441.80 (1.24\%) & \textbf{0.08\%} \\
+    \texttt{cap101} & $25 \times 50$ & 796,648.44 & 1,248,142.90 & 797,508.72 & 813,466.55 & 797,508.72 (0.11\%) & 797,508.72 (0.11\%) & 796,648.44 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap102} & $25 \times 50$ & 854,704.20 & 1,248,142.90 & 855,971.75 & 871,406.36 & 854,704.20 (0.00\%) & 854,704.20 (0.00\%) & 854,704.20 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap103} & $25 \times 50$ & 893,782.11 & 1,248,142.90 & 895,027.19 & 920,972.96 & 895,027.19 (0.14\%) & 895,027.19 (0.14\%) & 894,008.14 (0.03\%) & \textbf{0.03\%} \\
+    \texttt{cap104} & $25 \times 50$ & 928,941.75 & 1,248,142.90 & 928,941.75 & 951,164.35 & 928,941.75 (0.00\%) & 928,941.75 (0.00\%) & 928,941.75 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap121} & $50 \times 50$ & 793,439.56 & 1,120,207.73 & 796,828.70 & 813,466.55 & 794,299.85 (0.11\%) & 794,299.85 (0.11\%) & 794,299.85 (0.11\%) & \textbf{0.11\%} \\
+    \texttt{cap122} & $50 \times 50$ & 854,900.45 & 1,135,207.73 & 863,413.50 & 894,669.71 & 855,488.38 (0.07\%) & 854,900.45 (0.00\%) & 855,488.38 (0.07\%) & \textbf{0.07\%} \\
+    \texttt{cap123} & $50 \times 50$ & 898,266.07 & 1,150,207.73 & 914,433.44 & 964,888.54 & 898,266.07 (0.00\%) & 902,678.15 (0.49\%) & 900,054.71 (0.20\%) & \textbf{0.00\%} \\
+    \texttt{cap124} & $50 \times 50$ & 950,608.43 & 1,172,707.73 & 973,038.55 & 1,046,787.18 & 951,375.04 (0.08\%) & 950,644.44 (0.00\%) & 964,486.24 (1.46\%) & \textbf{0.08\%} \\
+    \texttt{cap131} & $50 \times 50$ & 793,439.56 & 1,248,142.90 & 794,299.85 & 813,466.55 & 794,299.85 (0.11\%) & 794,299.85 (0.11\%) & 794,299.85 (0.11\%) & \textbf{0.11\%} \\
+    \texttt{cap132} & $50 \times 50$ & 851,495.32 & 1,248,142.90 & 852,762.88 & 871,406.36 & 851,495.32 (0.00\%) & 851,495.32 (0.00\%) & 851,495.32 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap133} & $50 \times 50$ & 893,076.71 & 1,248,142.90 & 894,095.76 & 920,972.96 & 894,095.76 (0.11\%) & 894,095.76 (0.11\%) & 893,076.71 (0.00\%) & \textbf{0.00\%} \\
+    \texttt{cap134} & $50 \times 50$ & 928,941.75 & 1,248,142.90 & 928,941.75 & 951,164.35 & 928,941.75 (0.00\%) & 928,941.75 (0.00\%) & 928,941.75 (0.00\%) & \textbf{0.00\%} \\
     \bottomrule
   \end{tabular}%
   }
@@ -689,9 +700,9 @@ Table~\ref{tab:per_instance} preserves the verified 4-move baseline per-instance
     \midrule
     \texttt{LS\_Greedy\_1} (4-move base) & 17.42 & 225 (12/24) & 4 (4/24) & 157 (24/24) & 8 (8/24) & --- \\
     \texttt{LS\_Greedy\_2} (4-move base) & 9.46  & 115 (15/24) & 4 (4/24) & 66 (24/24)  & 18 (14/24) & --- \\
-    \texttt{LS\_Greedy\_1} (5-move)      & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_1\_v2} (5-move)  & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
-    \texttt{LS\_Greedy\_2} (5-move)      & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} & \tbd{local} \\
+    \texttt{LS\_Greedy\_1} (5-move)      & 17.42 & 225 (12/24) & 4 (4/24)  & 157 (24/24) & 8 (8/24)  & 0 (0/24) \\
+    \texttt{LS\_Greedy\_1\_v2} (5-move)  & 5.08  & 74 (12/24)  & 15 (12/24) & 1 (1/24)   & 8 (7/24)  & 0 (0/24) \\
+    \texttt{LS\_Greedy\_2} (5-move)      & 10.08 & 127 (15/24) & 4 (4/24)  & 66 (24/24)  & 18 (14/24) & 3 (3/24) \\
     \bottomrule
   \end{tabular}%
   }
@@ -734,16 +745,16 @@ After running \texttt{python -m src.analyze --results-dir results}, Figures~\ref
 \section{Discussion}
 
 \subsection{Solution Quality and Runtime Trade-Off}
-In the verified baseline run, \texttt{MILP\_SCIP} resolved all 37 instances to proven status without timeouts, averaging 0.174\,s overall and 0.248\,s across the 24 feasible instances, with a worst-case runtime of 1.832\,s on \texttt{cap124}. Observed runtimes correlate more strongly with problem tightness and fixed-cost structure than raw $m \times n$ dimension alone: sets~IX and~XII averaged 0.57--0.66\,s, peaking at 1,725--3,530 LP/simplex iterations (\texttt{solver.iterations()}) on \texttt{cap94} and \texttt{cap124}. In comparison, \texttt{Greedy\_2} runs roughly 480$\times$ faster than \texttt{MILP\_SCIP} on feasible instances (0.51\,ms vs.\ 247.8\,ms), and 4-move VND local search averages 15.0--17.5\,ms (max 48.0\,ms). \tbd{Compare ILS runtime against exact \texttt{MILP\_SCIP} once \texttt{results/ils\_summary.csv} is generated.}
+In the verified baseline run, \texttt{MILP\_SCIP} resolved all 37 instances to proven status without timeouts, averaging 0.174\,s overall and 0.248\,s across the 24 feasible instances, with a worst-case runtime of 1.832\,s on \texttt{cap124}. Observed runtimes correlate more strongly with problem tightness and fixed-cost structure than raw $m \times n$ dimension alone: sets~IX and~XII averaged 0.57--0.66\,s, peaking at 1,725--3,530 LP/simplex iterations (\texttt{solver.iterations()}) on \texttt{cap94} and \texttt{cap124}. In comparison, \texttt{Greedy\_2} runs roughly 480$\times$ faster than \texttt{MILP\_SCIP} on feasible instances (0.51\,ms vs.\ 247.8\,ms), and 4-move VND local search averages 15.0--17.5\,ms (max 48.0\,ms). In the updated Python~3.12.10 run, \texttt{MILP\_SCIP} averages 0.217\,s on the 24 feasible instances (0.155\,s overall; worst case 1.748\,s on \texttt{cap124}), while 100-iteration ILS averages 0.818--0.877\,s per run---roughly 3.8$\times$--4.0$\times$ slower than exact SCIP on these $m \le 50, n = 50$ benchmarks.
 
 \subsection{Diagnosis of \texttt{Greedy\_1} and Comparison with \texttt{Greedy\_1\_v2} and \texttt{Greedy\_2}}
-In the baseline run, \texttt{Greedy\_1} recorded a 33.03\% average gap (median 32.54\%) versus 5.02\% for \texttt{Greedy\_2} (median 2.81\%). \textbf{The primary cause of \texttt{Greedy\_1}'s poor initial gap is that its cost baseline stays frozen at the worst-case cost ($\max_i c_{ij}$) and already-assigned customers are never allowed to migrate.} Zero-fixed-cost facilities ($f_i = 0$) compound this effect on sets~VII, X, and~XIII (where the single zero-fixed-cost facility has capacity $58{,}268 = \sum_j d_j$, absorbing all 50 customers and yielding gaps up to 57.31\%), while on sets~VI, IX, and~XII (capacity $15{,}000 < 58{,}268$) it forces 4 facilities to open. However, zero fixed costs alone do not explain the gap: keeping the exact same $\text{benefit}_i / f_i$ ranking while updating assigned customers' baseline to their current cost and allowing migrations (\texttt{Greedy\_1\_v2}) dramatically improves standalone constructive quality. \tbd{Insert exact measured \texttt{Greedy\_1\_v2} and \texttt{LS\_Greedy\_1\_v2} gaps, noting honestly whether \texttt{Greedy\_1\_v2} is slightly worse after local search than original \texttt{Greedy\_1}.}
+In the baseline run, \texttt{Greedy\_1} recorded a 33.03\% average gap (median 32.54\%) versus 5.02\% for \texttt{Greedy\_2} (median 2.81\%). The primary cause of \texttt{Greedy\_1}'s poor initial gap is that its cost baseline stays frozen at the worst-case cost ($\max_i c_{ij}$) and already-assigned customers are never allowed to migrate. Zero-fixed-cost facilities ($f_i = 0$) compound this effect on sets~VII, X, and~XIII (where the single zero-fixed-cost facility has capacity $58{,}268 = \sum_j d_j$, absorbing all 50 customers and yielding gaps up to 57.31\%), while on sets~VI, IX, and~XII (capacity $15{,}000 < 58{,}268$) it forces 4 facilities to open. However, zero fixed costs alone do not explain the gap: keeping the exact same $\text{benefit}_i / f_i$ ranking while updating assigned customers' baseline to their current cost and allowing migrations (\texttt{Greedy\_1\_v2}) dramatically improves standalone constructive quality. Empirically, \texttt{Greedy\_1\_v2} reduces the standalone average gap from 33.0329\% to 0.9444\% (max 3.2033\%, 4/24 exact optima, 9.71 open facilities on average vs.\ 2.50 for \texttt{Greedy\_1}). After 5-move VND, however, \texttt{LS\_Greedy\_1\_v2} is slightly \emph{worse} on mean gap than original \texttt{LS\_Greedy\_1} (0.0929\% vs.\ 0.0644\%, max 0.4912\% vs.\ 0.2472\%), even though it finds one more exact optimum (12/24 vs.\ 11/24) and starts much closer to local optimality (5.08 vs.\ 17.42 average iterations).
 
 \subsection{Neighborhood Move Contributions and Exchange Ablation}
-In the 4-move baseline, Move~3 (\texttt{open}) fired on all 24 feasible instances for both variants (157 moves in \texttt{LS\_Greedy\_1}, 66 in \texttt{LS\_Greedy\_2}), reflecting systematic under-opening by both greedy heuristics. Move~1 (\texttt{reassign}) accounted for the largest move count (225 and 115), Move~4 (\texttt{swap}) triggered on 14/24 (\texttt{LS\_Greedy\_2}) and 8/24 (\texttt{LS\_Greedy\_1}) instances, and Move~2 (\texttt{close}) fired four times per variant. \tbd{Summarize \texttt{results/ablation\_exchange.csv}, highlighting which start(s) benefit from Move~5 pairwise exchange and whether the gain justifies the $O(n^2)$ neighborhood scan.}
+In the 4-move baseline, Move~3 (\texttt{open}) fired on all 24 feasible instances for both variants (157 moves in \texttt{LS\_Greedy\_1}, 66 in \texttt{LS\_Greedy\_2}), reflecting systematic under-opening by both greedy heuristics. Move~1 (\texttt{reassign}) accounted for the largest move count (225 and 115), Move~4 (\texttt{swap}) triggered on 14/24 (\texttt{LS\_Greedy\_2}) and 8/24 (\texttt{LS\_Greedy\_1}) instances, and Move~2 (\texttt{close}) fired four times per variant. In the 4-move vs.\ 5-move ablation (\texttt{results/ablation\_exchange.csv}), Move~5 pairwise customer exchange triggered zero times on both \texttt{LS\_Greedy\_1} and \texttt{LS\_Greedy\_1\_v2}, leaving their gaps and iteration counts unchanged. It benefited only \texttt{LS\_Greedy\_2}, firing 3 times across 3 instances (\texttt{cap93}, \texttt{cap94}, and \texttt{cap124}) to lower its mean gap from 0.2560\% to 0.2250\% (max 1.7381\% to 1.4599\%) at a small runtime increase (0.0143\,s to 0.0167\,s per feasible instance). Thus, on $n = 50$ instances Move~5 provides a modest but real improvement on \texttt{Greedy\_2} starts with negligible overhead, though its $O(n^2)$ scan would become more expensive on large $n$.
 
 \subsection{ILS Multi-Seed Robustness and Tight-Capacity Behavior}
-\tbd{Summarize \texttt{results/ils\_summary.csv} (mean, min--max gap, optima per seed across seeds 42--46, and note that ILS is slower than exact SCIP on these $m \le 50, n = 50$ instances) and \texttt{results/stress\_test.csv} (failure rates before and after \texttt{repair()} across slacks 1.05, 1.10, and 1.20, noting honestly where \texttt{Greedy\_1\_v2} fails more often than \texttt{Greedy\_1} on tight capacities).}
+Across seeds 42--46 and 100 iterations (\texttt{results/ils\_summary.csv}), ILS consistently cuts the optimality gap far below single-start VND: \texttt{Greedy\_1} achieves a 0.0202\% mean gap (range 0.0151\%--0.0241\%, 18--20 optima/seed, mean 0.864\,s), \texttt{Greedy\_1\_v2} achieves 0.0260\% (0.0122\%--0.0417\%, 18--21 optima/seed, mean 0.818\,s), and \texttt{Greedy\_2} achieves 0.0252\% (0.0193\%--0.0324\%, 18--21 optima/seed, mean 0.877\,s). On these $m \le 50, n = 50$ instances, however, 100-iteration ILS is roughly 4$\times$ slower than exact SCIP (0.217\,s avg). In the tight-capacity stress test (\texttt{results/stress\_test.csv}, 100 MILP-feasible random $8 \times 25$ instances per slack), \texttt{Greedy\_1\_v2} fails \emph{more} often before repair than \texttt{Greedy\_1} (100 vs.\ 96 at slack 1.05; 78 vs.\ 56 at slack 1.10; 8 vs.\ 0 at slack 1.20), while \texttt{Greedy\_2} fails only 6/100 times at slack 1.05 and 0/100 at higher slacks. Applying \texttt{repair()} cuts failures sharply---down to 61/57/0 at slack 1.05, 9/4/0 at slack 1.10, and 0/0/0 at slack 1.20---eliminating all remaining failures for \texttt{Greedy\_2} and \texttt{Greedy\_1\_v2} at slack 1.20.
 
 \subsection{Single-Source versus Multi-Source Optimal Costs}
 Under single-source constraints, 13 of the 37 instances (\texttt{cap41}--\texttt{44}, \texttt{cap51}, \texttt{cap81}--\texttt{84}, and \texttt{cap111}--\texttt{114}) are infeasible because the largest single customer demand ($12{,}912$) exceeds every facility's capacity ($5{,}000$ or $10{,}000$). Among the 24 feasible instances, 16 share identical single-source and multi-source optimal costs (0.0000\% difference), and only 8 incur a strict penalty when split deliveries are disallowed: \texttt{cap63} (+0.0037\%), \texttt{cap92} (+0.2776\%), \texttt{cap122} (+0.2787\%), \texttt{cap123} (+0.3310\%), \texttt{cap93} (+0.4620\%), \texttt{cap94} (+0.4817\%), \texttt{cap124} (+0.4817\%), and \texttt{cap64} (+0.7218\%).
@@ -751,14 +762,15 @@ Under single-source constraints, 13 of the 37 instances (\texttt{cap41}--\texttt
 % ------------------------------------------------------------
 \section{Conclusion and Limitations}
 
-On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools with the SCIP backend resolves every feasible instance to proven optimality in under 2 seconds and proves infeasibility in less than 0.07\,s. Steepest-descent VND initialized from greedy heuristics delivers near-optimal solutions in tens of milliseconds, while comparing \texttt{Greedy\_1} against \texttt{Greedy\_1\_v2} isolates the critical impact of updating the savings baseline during construction. \tbd{Add one concluding sentence summarizing the measured ILS and repair takeaways.}
+On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools with the SCIP backend resolves every feasible instance to proven optimality in under 2 seconds and proves infeasibility in less than 0.07\,s. Steepest-descent VND initialized from greedy heuristics delivers near-optimal solutions in tens of milliseconds, while comparing \texttt{Greedy\_1} against \texttt{Greedy\_1\_v2} isolates the critical impact of updating the savings baseline during construction. Multi-seed ILS reaches 18--21/24 exact optima (0.0202\%--0.0260\% mean gap) across all three starts at ~0.82--0.88\,s per run, and the feasibility-repair step eliminates all \texttt{Greedy\_2} failures even at 1.05 slack while substantially recovering \texttt{Greedy\_1} and \texttt{Greedy\_1\_v2} on tight capacities.
 
-\textbf{Limitations.} Larger benchmark instances such as OR-Library \texttt{capa}--\texttt{capc} ($100 \times 1000$) and the Holmberg~\cite{holmberg1999} dataset were \textbf{out of scope and not tested} in this study; consequently, the runtime crossover point where VND or ILS outperforms exact SCIP remains to be evaluated. Further algorithmic extensions such as Tabu Search, multi-exchange neighborhoods~\cite{ahuja2004}, or Kernel Search matheuristics~\cite{guastaroba2014} are natural directions for future work.
+\textbf{Limitations.} Larger benchmark instances such as OR-Library \texttt{capa}--\texttt{capc} ($100 \times 1000$) and the Holmberg~\cite{holmberg1999} dataset were out of scope and not tested in this study; consequently, the runtime crossover point where VND or ILS outperforms exact SCIP remains to be evaluated. Further algorithmic extensions such as Tabu Search, multi-exchange neighborhoods~\cite{ahuja2004}, or Kernel Search matheuristics~\cite{guastaroba2014} are natural directions for future work.
 
 % ------------------------------------------------------------
 \begingroup
-\small
-\setlength{\itemsep}{2pt}
+\footnotesize
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
 \begin{thebibliography}{9}
 
 \bibitem{beasley1988}
@@ -780,7 +792,7 @@ K.~Holmberg, M.~R\"onnqvist, and D.~Yuan, ``An exact algorithm for the capacitat
 G.~Guastaroba and M.~G. Speranza, ``A heuristic for BILP problems: The single source capacitated facility location problem,'' \emph{European Journal of Operational Research}, vol.~238, no.~2, pp.~438--450, 2014. Available: \url{https://www.math.wm.edu/~rrkinc/homework/NLT/CFLPejor2014.pdf}
 
 \bibitem{gadegaard2018}
-S.~L. Gadegaard, A.~Klose, and L.~R. Nielsen, ``An improved cut-and-solve algorithm for the single-source capacitated facility location problem,'' \emph{EURO Journal on Computational Optimization}, vol.~6, no.~1, pp.~1--27, 2018. Available: \url{https://ideas.repec.org/a/spr/eurjco/v6y2018i1d10.1007_s13675-017-0084-4.html}
+S.~L. Gadegaard, A.~Klose, and L.~R. Nielsen, ``An improved cut-and-solve algorithm for the single-source capacitated facility location problem,'' \emph{EURO Journal on Computational Optimization}, vol.~6, no.~1, pp.~1--27, 2018. Available: \url{https://ideas.repec.org/a/spr/eurjco/v6y2018i1d10.1007\_s13675-017-0084-4.html}
 
 \end{thebibliography}
 \endgroup
