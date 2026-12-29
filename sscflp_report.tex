@@ -144,7 +144,7 @@
     \textbf{Instructor:}  & \vn{Nguyễn Khánh Phương}, PhD \\[4pt]
     \textbf{Student:}     & \vn{Nguyễn Trần Minh Hiển} \\[4pt]
     \textbf{Student ID:}  & 202416198 \\[4pt]
-    \textbf{Repository:}  & [\texttt{github.com/hien-ntm/SSCFLP}] \\
+    \textbf{Repository:}  & \href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}}
   \end{tabular}
 
   \vspace{1.5cm}
@@ -290,7 +290,7 @@ Table~\ref{tab:env} lists the local hardware and software configuration used to 
 % ------------------------------------------------------------
 \section{Methodology}
 
-All algorithms are implemented in Python within the project repository ([\texttt{github.com/hien-ntm/SSCFLP}]), sharing a common data model, OR-Library parser, and independent solution validator.
+All algorithms are implemented in Python within the project repository (\href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}}), sharing a common data model, OR-Library parser, and independent solution validator.
 
 \subsection{Exact MILP Solver}
 The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google OR-Tools~\cite{ortools} (\texttt{pywraplp}) with the SCIP backend. SCIP handles floating-point fixed opening costs $f_i$ and service costs $c_{ij}$ directly without integer scaling or rounding loss. For each instance, the solver records termination status (\texttt{OPTIMAL}, \texttt{INFEASIBLE}, or \texttt{FEASIBLE}), primal objective value, best dual bound, MIP optimality gap, branch-and-bound node count (\texttt{solver.nodes()}), LP/simplex iteration count (\texttt{solver.iterations()}), and wall-clock runtime.
