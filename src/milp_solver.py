@@ -24,7 +24,7 @@ def solve_milp_scip(
 ) -> SSCFLPSolution:
     """Solve SSCFLP exactly with OR-Tools SCIP backend.
 
-    Model matches Section 2 of the assignment (de4.pdf):
+    Model matches Section 2 of the assignment (problem_statement.pdf):
         min  sum_{i in I} f_i y_i + sum_{i in I} sum_{j in J} c_{ij} x_{ij}
         s.t. sum_{i in I} x_{ij} = 1          for all j in J
              sum_{j in J} d_j x_{ij} <= s_i y_i  for all i in I

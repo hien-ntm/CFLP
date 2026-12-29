@@ -1,6 +1,6 @@
 """Greedy constructive heuristics for the Single-Source Capacitated Facility Location Problem.
 
-Implements both heuristics described in Section 3 of the assignment (de4.pdf):
+Implements both heuristics described in Section 3 of the assignment (problem_statement.pdf):
 1. Greedy 1: Iteratively open the "most worthwhile" facility maximizing
    estimated service-cost savings divided by fixed opening cost (benefit / f_i),
    then assign suitable unassigned customers while capacity permits.
@@ -192,7 +192,7 @@ def greedy_1_value_ratio(inst: SSCFLPInstance) -> SSCFLPSolution:
 def greedy_2_hard_customers(inst: SSCFLPInstance) -> SSCFLPSolution:
     """Greedy 2: Assign hardest customers first (decreasing demand).
 
-    Follows Section 3.2 of the assignment (de4.pdf):
+    Follows Section 3.2 of the assignment (problem_statement.pdf):
     1. Sort customers by demand descending (tie-break by cost regret descending).
     2. For each customer j, evaluate all facilities i with remaining capacity >= d_j:
        - If i is open: incremental cost = c[i][j]
