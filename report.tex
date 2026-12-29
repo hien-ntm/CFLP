@@ -182,7 +182,7 @@
 % ------------------------------------------------------------
 \section{Problem Definition and Mathematical Model}
 
-In accordance with the assignment specification (\texttt{de4.pdf}), the Single-Source Capacitated Facility Location Problem (SSCFLP) requires selecting a subset of candidate warehouses to open and assigning every customer to exactly one open warehouse such that facility capacities are respected and total fixed opening and service costs are minimized. As documented in the optimization literature~\cite{holmberg1999,guastaroba2014,gadegaard2018}, restricting each customer to a single supplying facility makes the problem strongly $\mathcal{NP}$-hard.
+In accordance with the assignment specification (\texttt{problem\_statement.pdf}), the Single-Source Capacitated Facility Location Problem (SSCFLP) requires selecting a subset of candidate warehouses to open and assigning every customer to exactly one open warehouse such that facility capacities are respected and total fixed opening and service costs are minimized. As documented in the optimization literature~\cite{holmberg1999,guastaroba2014,gadegaard2018}, restricting each customer to a single supplying facility makes the problem strongly $\mathcal{NP}$-hard.
 
 \subsection{Sets and Parameters}
 Table~\ref{tab:notation} summarizes the sets and parameters defining an SSCFLP instance.
@@ -374,7 +374,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithm}
 
 \subsection{Variable Neighborhood Descent Local Search}
-Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{de4.pdf}; Move~5 (\texttt{exchange}) is an extension beyond \texttt{de4.pdf} motivated by the SSCFLP multi-exchange literature~\cite{ahuja2004}, alongside ILS and feasibility repair as additional algorithmic extensions.
+Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{problem\_statement.pdf}; Move~5 (\texttt{exchange}) is an extension beyond \texttt{problem\_statement.pdf} motivated by the SSCFLP multi-exchange literature~\cite{ahuja2004}, alongside ILS and feasibility repair as additional algorithmic extensions.
 
 \begin{enumerate}
   \item \textbf{Move 1 (\texttt{reassign}).} Transfers customer $j$ from open facility $i$ to open facility $k \neq i$ with $r_k \ge d_j$:
@@ -390,7 +390,7 @@ Starting from each feasible greedy solution, a steepest-descent Variable Neighbo
     \Delta = f_k + \sum_{j \in M} \bigl(c_{kj} - c_{\text{old}(j), j}\bigr) - \sum_{i \in \text{emptied}} f_i.
   \]
   \item \textbf{Move 4 (\texttt{swap}).} Closes open facility $i$, opens closed facility $k$, reassigns $C_i$ into $\{k\} \cup (\text{Open} \setminus \{i\})$, and greedily pulls extra beneficial customers into $k$ if residual capacity allows (accounting for any additional emptied sites).
-  \item \textbf{Move 5 (\texttt{exchange}, extension beyond \texttt{de4.pdf}).} Swaps the assignments of two customers $a$ (at $i$) and $b$ (at $k \neq i$) when $r_i + d_a - d_b \ge 0$ and $r_k + d_b - d_a \ge 0$:
+  \item \textbf{Move 5 (\texttt{exchange}, extension beyond \texttt{problem\_statement.pdf}).} Swaps the assignments of two customers $a$ (at $i$) and $b$ (at $k \neq i$) when $r_i + d_a - d_b \ge 0$ and $r_k + d_b - d_a \ge 0$:
   \[
     \Delta = c_{ka} + c_{ib} - c_{ia} - c_{kb}.
   \]
@@ -421,7 +421,7 @@ Every accepted move asserts that the incremental $\Delta$ matches the updated to
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Iterated Local Search (Extension Beyond \texttt{de4.pdf})}
+\subsection{Iterated Local Search (Extension Beyond \texttt{problem\_statement.pdf})}
 Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly closing one open facility, opening one random closed facility (if any exist), greedily reassigning dropped customers (largest demand first, cheapest feasible fit), and rerunning 5-move VND. Only strictly improving solutions are accepted. Experiments in \texttt{src/ils\_experiment.py} evaluate all three starts (\texttt{Greedy\_1}, \texttt{Greedy\_1\_v2}, \texttt{Greedy\_2}) across five seeds ($42$--$46$) for 100 iterations each, reporting the mean and range across seeds rather than a single best seed.
 
 \begin{algorithm}[H]
@@ -444,7 +444,7 @@ Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly c
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Feasibility Repair (Extension Beyond \texttt{de4.pdf})}
+\subsection{Feasibility Repair (Extension Beyond \texttt{problem\_statement.pdf})}
 Algorithm~\ref{alg:repair} (\texttt{src/repair.py}) repairs partial assignments produced when a greedy heuristic gets stuck under tight capacities. Feasible inputs are returned unchanged.
 
 \begin{algorithm}[H]
@@ -687,7 +687,7 @@ Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from
   \end{tabular}%
   }
   \par\smallskip
-  {\footnotesize\raggedright\textit{Note:} \texttt{Best(LS1,LS2)} reports the minimum gap between the two original \texttt{de4.pdf} variants (\texttt{LS\_G1} and \texttt{LS\_G2}). For completeness, the added comparison variant \texttt{LS\_G1\_v2} achieves 0.00\% on \texttt{cap92}, \texttt{cap122}, and \texttt{cap124}.\par}
+  {\footnotesize\raggedright\textit{Note:} \texttt{Best(LS1,LS2)} reports the minimum gap between the two original \texttt{problem\_statement.pdf} variants (\texttt{LS\_G1} and \texttt{LS\_G2}). For completeness, the added comparison variant \texttt{LS\_G1\_v2} achieves 0.00\% on \texttt{cap92}, \texttt{cap122}, and \texttt{cap124}.\par}
 \end{table}
 
 \subsection{Local Search Move Contributions}
@@ -792,7 +792,7 @@ R.~K. Ahuja, J.~B. Orlin, S.~Pallottino, M.~P. Scaparra, and M.~G. Scutell\`a, `
 K.~Holmberg, M.~R\"onnqvist, and D.~Yuan, ``An exact algorithm for the capacitated facility location problems with single sourcing,'' \emph{European Journal of Operational Research}, vol.~113, no.~3, pp.~544--559, 1999. Available: \url{https://ideas.repec.org/a/eee/ejores/v113y1999i3p544-559.html}
 
 \bibitem{guastaroba2014}
-G.~Guastaroba and M.~G. Speranza, ``A heuristic for BILP problems: The single source capacitated facility location problem,'' \emph{European Journal of Operational Research}, vol.~238, no.~2, pp.~438--450, 2014. Available: \url{https://www.math.wm.edu/~rrkinc/homework/NLT/CFLPejor2014.pdf}
+G.~Guastaroba and M.~G. Speranza, ``A heuristic for BILP problems: The single source capacitated facility location problem,'' \emph{European Journal of Operational Research}, vol.~238, no.~2, pp.~438--450, 2014. Available: \url{https://doi.org/10.1016/j.ejor.2014.04.007}
 
 \bibitem{gadegaard2018}
 S.~L. Gadegaard, A.~Klose, and L.~R. Nielsen, ``An improved cut-and-solve algorithm for the single-source capacitated facility location problem,'' \emph{EURO Journal on Computational Optimization}, vol.~6, no.~1, pp.~1--27, 2018. Available: \url{https://pure.au.dk/ws/files/165165328/Gadegaard_2018_An_improved_cut_and_solve_algorithm_for_the_single_source.pdf}

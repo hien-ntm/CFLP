@@ -1,6 +1,6 @@
 # SSCFLP Optimization Project
 
-Implementation and benchmark comparison for the **Single-Source Capacitated Facility Location Problem (SSCFLP)** as specified in `de4.pdf`.
+Implementation and benchmark comparison for the **Single-Source Capacitated Facility Location Problem (SSCFLP)** as specified in `problem_statement.pdf`.
 
 ## Implemented Methods
 
@@ -14,9 +14,9 @@ Implementation and benchmark comparison for the **Single-Source Capacitated Faci
    * **Move 2 (`close`)**: Close one open facility and reassign all its customers.
    * **Move 3 (`open`)**: Open one closed facility and migrate beneficial customers to it.
    * **Move 4 (`swap`)**: Close one open facility, open one closed facility, reassign its customers, and pull extra beneficial customers.
-   * **Move 5 (`exchange`, extension beyond `de4.pdf`)**: Pairwise customer exchange between two different open facilities. Enabled by default in the main benchmark; disable with `--no-exchange` for the 4-move ablation.
-4. **Iterated Local Search (`src/ils.py`, `src/ils_experiment.py`, extension beyond `de4.pdf`)**: Perturbs the incumbent by closing one random open facility, opening one random closed facility, and reassigning dropped customers (largest first, cheapest fit), then reruns 5-move VND. Accepts strictly improving solutions. Evaluated across 3 starts (`Greedy_1`, `Greedy_1_v2`, `Greedy_2`), 5 seeds (`42`–`46`), and 100 iterations.
-5. **Feasibility Repair & Tight-Capacity Stress Test (`src/repair.py`, `src/stress_test.py`, extension beyond `de4.pdf`)**: Repairs partial assignments left by a stuck greedy heuristic (direct placement → single-customer relocation → two-customer exchange), and evaluates failure rates before/after repair on 100 MILP-feasible random $8 \times 25$ instances per slack level (`1.05`, `1.10`, `1.20` × total demand).
+   * **Move 5 (`exchange`, extension beyond `problem_statement.pdf`)**: Pairwise customer exchange between two different open facilities. Enabled by default in the main benchmark; disable with `--no-exchange` for the 4-move ablation.
+4. **Iterated Local Search (`src/ils.py`, `src/ils_experiment.py`, extension beyond `problem_statement.pdf`)**: Perturbs the incumbent by closing one random open facility, opening one random closed facility, and reassigning dropped customers (largest first, cheapest fit), then reruns 5-move VND. Accepts strictly improving solutions. Evaluated across 3 starts (`Greedy_1`, `Greedy_1_v2`, `Greedy_2`), 5 seeds (`42`–`46`), and 100 iterations.
+5. **Feasibility Repair & Tight-Capacity Stress Test (`src/repair.py`, `src/stress_test.py`, extension beyond `problem_statement.pdf`)**: Repairs partial assignments left by a stuck greedy heuristic (direct placement → single-customer relocation → two-customer exchange), and evaluates failure rates before/after repair on 100 MILP-feasible random $8 \times 25$ instances per slack level (`1.05`, `1.10`, `1.20` × total demand).
 
 ## Dataset
 
@@ -100,7 +100,7 @@ SSCFLP/
 │   ├── test_improvements.py                 # 5 tests for v2, exchange, ILS, repair, slack
 │   └── test_sscflp.py                       # 5 tests for parser, validator, greedy, VND
 ├── .gitignore
-├── de4.pdf                                  # Assignment specification (Vietnamese)
+├── problem_statement.pdf                    # Assignment specification (English)
 ├── HUST_logo.png                            # University logo used on the report cover page
 ├── README.md
 ├── requirements.txt
