@@ -1,0 +1,4 @@
+slack,milp_feasible,skipped,seeds_used,G1_fail,G1_v2_fail,G2_fail,G1_fail_after_repair,G1_v2_fail_after_repair,G2_fail_after_repair
+1.05,100,0,100,96,100,6,61,57,0
+1.1,100,0,100,56,78,0,9,4,0
+1.2,100,0,100,0,8,0,0,0,0

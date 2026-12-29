@@ -1,0 +1,4 @@
+method,avg_gap_4move_pct,max_gap_4move_pct,optima_4move,avg_time_4move_sec,avg_gap_5move_pct,max_gap_5move_pct,optima_5move,avg_time_5move_sec,gap_delta_pct,total_exchange_moves,instances_using_exchange
+LS_Greedy_1,0.0644,0.2472,11,0.016411,0.0644,0.2472,11,0.01618,0.0,0,0
+LS_Greedy_1_v2,0.0929,0.4912,12,0.012928,0.0929,0.4912,12,0.013108,0.0,0,0
+LS_Greedy_2,0.256,1.7381,13,0.014261,0.225,1.4599,13,0.016723,-0.0309,3,3

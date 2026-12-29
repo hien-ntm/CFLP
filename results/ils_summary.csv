@@ -1,0 +1,4 @@
+start,num_instances,num_seeds,iterations,avg_gap_mean_pct,avg_gap_min_pct,avg_gap_max_pct,max_gap_mean_pct,optima_per_seed_mean,optima_per_seed_min,optima_per_seed_max,mean_runtime_sec
+Greedy_1,24,5,100,0.0202,0.0151,0.0241,0.2472,18.8,18,20,0.863676
+Greedy_1_v2,24,5,100,0.026,0.0122,0.0417,0.3445,19.2,18,21,0.818487
+Greedy_2,24,5,100,0.0252,0.0193,0.0324,0.2887,19.4,18,21,0.876505
