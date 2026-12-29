@@ -22,7 +22,7 @@ All **37 standard OR-Library instances** (`cap41`–`cap44`, `cap51`, `cap61`–
 
 ## Report
 
-The full write-up is available in [sscflp_report.pdf](https://www.google.com/search?q=sscflp_report.pdf) (LaTeX source in `sscflp_report.tex`).
+The full write-up is available in [sscflp_report.pdf](sscflp_report.pdf) (LaTeX source in `sscflp_report.tex`).
 
 ## Quickstart
 
