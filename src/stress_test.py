@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
+import csv
 import random
+from pathlib import Path
 
 from .greedy import greedy_1_value_ratio, greedy_1_v2_reassign, greedy_2_hard_customers
 from .instance import SSCFLPInstance
@@ -47,6 +50,29 @@ def run(slack: float, target: int = 100, m: int = 8, n: int = 25) -> dict:
     return out
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run tight-capacity stress test and save CSV.")
+    parser.add_argument("--results-dir", default="results", help="Output directory for stress_test.csv.")
+    parser.add_argument("--target", type=int, default=100, help="MILP-feasible instances per slack level.")
+    parser.add_argument("--slacks", type=float, nargs="+", default=[1.05, 1.10, 1.20])
+    args = parser.parse_args()
+
+    out_dir = Path(args.results_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    rows = []
+    for s in args.slacks:
+        res = run(s, target=args.target)
+        print(res, flush=True)
+        rows.append(res)
+
+    csv_path = out_dir / "stress_test.csv"
+    with csv_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Saved stress test results to {csv_path}")
+
+
 if __name__ == "__main__":
-    for s in (1.05, 1.10, 1.20):
-        print(run(s), flush=True)
+    main()

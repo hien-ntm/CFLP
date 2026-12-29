@@ -7,7 +7,11 @@ import csv
 import json
 from pathlib import Path
 
-from .greedy import greedy_1_value_ratio, greedy_2_hard_customers
+from .greedy import (
+    greedy_1_v2_reassign,
+    greedy_1_value_ratio,
+    greedy_2_hard_customers,
+)
 from .instance import (
     SSCFLPSolution,
     instance_group,
@@ -68,6 +72,7 @@ def _sol_row(
         "moves_close": moves.get("close"),
         "moves_open": moves.get("open"),
         "moves_swap": moves.get("swap"),
+        "moves_exchange": moves.get("exchange"),
     }
 
 
@@ -76,6 +81,7 @@ def run_benchmark(
     results_dir: str | Path = "results",
     time_limit_sec: float = 120.0,
     instances: list[str] | None = None,
+    use_exchange: bool = True,
 ) -> list[dict[str, object]]:
     data_path = Path(data_dir)
     out_path = Path(results_dir)
@@ -85,10 +91,11 @@ def run_benchmark(
     capopt = parse_capopt(data_path / "capopt.txt")
     rows: list[dict[str, object]] = []
 
-    print(f"Benchmarking {len(names)} instances (MILP time limit: {time_limit_sec:.1f}s)...")
+    mode_label = "5-move (with exchange)" if use_exchange else "4-move (no exchange)"
+    print(f"Benchmarking {len(names)} instances (MILP time limit: {time_limit_sec:.1f}s, VND: {mode_label})...")
     header = (
-        f"{'Instance':<8} {'m×n':<7} {'MILP (SCIP)':>13} {'G1':>13} {'G2':>13} "
-        f"{'LS(G1)':>13} {'LS(G2)':>13} {'Best LS Gap':>11}"
+        f"{'Instance':<8} {'m×n':<6} {'MILP (SCIP)':>12} {'G1':>12} {'G1_v2':>12} "
+        f"{'G2':>12} {'LS(G1)':>12} {'LS(G1_v2)':>12} {'LS(G2)':>12} {'Best(LS1,LS2)':>13}"
     )
     print(header)
     print("-" * len(header))
@@ -107,12 +114,22 @@ def run_benchmark(
         milp_cost = milp_sol.total_cost if milp_sol.feasible else None
 
         g1_sol = greedy_1_value_ratio(inst)
+        g1_v2_sol = greedy_1_v2_reassign(inst)
         g2_sol = greedy_2_hard_customers(inst)
-        ls_g1_sol = local_search(inst, g1_sol, include_swap=True, method_name="LS_Greedy_1")
-        ls_g2_sol = local_search(inst, g2_sol, include_swap=True, method_name="LS_Greedy_2")
+
+        ls_g1_sol = local_search(
+            inst, g1_sol, include_swap=True, use_exchange=use_exchange, method_name="LS_Greedy_1"
+        )
+        ls_g1_v2_sol = local_search(
+            inst, g1_v2_sol, include_swap=True, use_exchange=use_exchange, method_name="LS_Greedy_1_v2"
+        )
+        ls_g2_sol = local_search(
+            inst, g2_sol, include_swap=True, use_exchange=use_exchange, method_name="LS_Greedy_2"
+        )
 
         rows.append(_sol_row(name, group, inst.m, inst.n, milp_sol, milp_cost, ms_opt))
         rows.append(_sol_row(name, group, inst.m, inst.n, g1_sol, milp_cost, ms_opt))
+        rows.append(_sol_row(name, group, inst.m, inst.n, g1_v2_sol, milp_cost, ms_opt))
         rows.append(_sol_row(name, group, inst.m, inst.n, g2_sol, milp_cost, ms_opt))
         rows.append(
             _sol_row(
@@ -132,6 +149,18 @@ def run_benchmark(
                 group,
                 inst.m,
                 inst.n,
+                ls_g1_v2_sol,
+                milp_cost,
+                ms_opt,
+                total_time_sec=ls_g1_v2_sol.metadata.get("total_runtime_with_init_sec"),
+            )
+        )
+        rows.append(
+            _sol_row(
+                name,
+                group,
+                inst.m,
+                inst.n,
                 ls_g2_sol,
                 milp_cost,
                 ms_opt,
@@ -139,6 +168,7 @@ def run_benchmark(
             )
         )
 
+        # Keep "Best LS Gap" explicitly defined over LS_Greedy_1 and LS_Greedy_2
         best_ls = min(
             (s.total_cost for s in (ls_g1_sol, ls_g2_sol) if s.feasible),
             default=float("inf"),
@@ -146,9 +176,10 @@ def run_benchmark(
         best_gap = _gap_pct(best_ls, milp_cost)
         gap_str = f"{best_gap:.2f}%" if best_gap is not None else "N/A"
         print(
-            f"{name:<8} {inst.m}x{inst.n:<4} "
-            f"{milp_sol.total_cost:13.2f} {g1_sol.total_cost:13.2f} {g2_sol.total_cost:13.2f} "
-            f"{ls_g1_sol.total_cost:13.2f} {ls_g2_sol.total_cost:13.2f} {gap_str:>11}"
+            f"{name:<8} {inst.m}x{inst.n:<3} "
+            f"{milp_sol.total_cost:12.2f} {g1_sol.total_cost:12.2f} {g1_v2_sol.total_cost:12.2f} "
+            f"{g2_sol.total_cost:12.2f} {ls_g1_sol.total_cost:12.2f} {ls_g1_v2_sol.total_cost:12.2f} "
+            f"{ls_g2_sol.total_cost:12.2f} {gap_str:>13}"
         )
 
     csv_file = out_path / "benchmark_results.csv"
@@ -164,17 +195,25 @@ def run_benchmark(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Benchmark MILP, Greedy 1/2, and Local Search on SSCFLP.")
+    parser = argparse.ArgumentParser(
+        description="Benchmark MILP, Greedy 1/1_v2/2, and VND Local Search on SSCFLP."
+    )
     parser.add_argument("--data-dir", default="data", help="Directory containing cap*.txt files.")
     parser.add_argument("--results-dir", default="results", help="Output directory for CSV/JSON.")
     parser.add_argument("--time-limit", type=float, default=120.0, help="OR-Tools SCIP time limit per instance (s).")
     parser.add_argument("--instances", nargs="*", help="Optional subset of instance names (e.g., cap41 cap51).")
+    parser.add_argument(
+        "--no-exchange",
+        action="store_true",
+        help="Disable Move 5 (pairwise customer exchange) for 4-move ablation runs.",
+    )
     args = parser.parse_args()
     run_benchmark(
         data_dir=args.data_dir,
         results_dir=args.results_dir,
         time_limit_sec=args.time_limit,
         instances=args.instances,
+        use_exchange=not args.no_exchange,
     )
 
 
