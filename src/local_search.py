@@ -352,12 +352,33 @@ def _best_move_4_swap(state: _LSState) -> tuple[float, list[tuple[int, int]]] | 
     return best_delta, best_move
 
 
+def _best_move_5_exchange(state: _LSState) -> tuple[float, list[tuple[int, int]]] | None:
+    """Move 5: swap the facilities of two customers."""
+    inst = state.inst
+    best_delta = -EPS
+    best_move = None
+    for a in range(state.n):
+        i, da = state.assign[a], inst.demands[a]
+        for b in range(a + 1, state.n):
+            k, db = state.assign[b], inst.demands[b]
+            if i == k:
+                continue
+            if state.rem[i] + da - db < -1e-9 or state.rem[k] + db - da < -1e-9:
+                continue
+            delta = inst.costs[k][a] + inst.costs[i][b] - inst.costs[i][a] - inst.costs[k][b]
+            if delta < best_delta:
+                best_delta = delta
+                best_move = [(a, k), (b, i)]
+    return None if best_move is None else (best_delta, best_move)
+
+
 def local_search(
     inst: SSCFLPInstance,
     initial_solution: SSCFLPSolution,
     include_swap: bool = True,
     method_name: str | None = None,
     max_iterations: int = 500,
+    use_exchange: bool = False,
 ) -> SSCFLPSolution:
     """Run Variable Neighborhood Descent (VND) starting from an initial feasible solution."""
     if not initial_solution.feasible:
@@ -378,7 +399,7 @@ def local_search(
     state = _LSState(inst, initial_solution.assign, initial_solution.open_facilities)
     init_cost = state.total_cost
 
-    move_counts = {"reassign": 0, "close": 0, "open": 0, "swap": 0}
+    move_counts = {"reassign": 0, "close": 0, "open": 0, "swap": 0, "exchange": 0}
     iterations = 0
     improved = True
 
@@ -420,6 +441,16 @@ def local_search(
                 delta, moves = res
                 state.apply_changes(moves, delta)
                 move_counts["swap"] += 1
+                improved = True
+                continue
+
+        # Step 5: Exchange two customers
+        if use_exchange:
+            res = _best_move_5_exchange(state)
+            if res is not None:
+                delta, moves = res
+                state.apply_changes(moves, delta)
+                move_counts["exchange"] += 1
                 improved = True
                 continue
 

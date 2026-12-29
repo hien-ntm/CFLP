@@ -257,3 +257,74 @@ def greedy_2_hard_customers(inst: SSCFLPInstance) -> SSCFLPSolution:
         open_facilities=open_flags,
         metadata={"open_order": open_order},
     )
+
+
+def greedy_1_v2_reassign(inst: SSCFLPInstance) -> SSCFLPSolution:
+    """Greedy 1 variant: savings are measured against each customer's CURRENT cost.
+
+    Unassigned customers use the worst-case cost as baseline. Assigned customers
+    may migrate to a newly opened facility. Ranking stays benefit / f_i.
+    """
+    t0 = time.perf_counter()
+    m, n = inst.m, inst.n
+    assign = [-1] * n
+    open_flags = [False] * m
+    rem = list(inst.capacities)
+    worst = [max(inst.costs[i][j] for i in range(m)) for j in range(n)]
+
+    while True:
+        pending = -1 in assign
+        best = None  # (key, facility, customers)
+        for i in range(m):
+            if open_flags[i]:
+                continue
+            cands = []
+            for j in range(n):
+                base = worst[j] if assign[j] < 0 else inst.costs[assign[j]][j]
+                s = base - inst.costs[i][j]
+                if s > 0 or assign[j] < 0:
+                    cands.append((s, j))
+            cands.sort(key=lambda t: -t[0] / max(inst.demands[t[1]], 1e-9))
+            free, chosen, gain = rem[i], [], 0.0
+            for s, j in cands:
+                if inst.demands[j] <= free + 1e-9:
+                    chosen.append(j)
+                    free -= inst.demands[j]
+                    gain += s
+            if not chosen:
+                continue
+            fi = inst.fixed_costs[i]
+            worthwhile = gain - fi > 1e-9
+            if not pending and not worthwhile:
+                continue
+            key = (worthwhile, gain / fi if fi > 0 else float("inf"), gain)
+            if best is None or key > best[0]:
+                best = (key, i, chosen)
+        if best is None:
+            break
+        _, i, chosen = best
+        open_flags[i] = True
+        for j in chosen:
+            if assign[j] >= 0:
+                rem[assign[j]] += inst.demands[j]
+            assign[j] = i
+            rem[i] -= inst.demands[j]
+
+    # Fallback: leftovers go to the cheapest open facility that still has room
+    for j in sorted((j for j in range(n) if assign[j] < 0), key=lambda j: -inst.demands[j]):
+        i = _best_open_facility_for_customer(inst, j, open_flags, rem)
+        if i is not None:
+            assign[j] = i
+            rem[i] -= inst.demands[j]
+
+    elapsed = time.perf_counter() - t0
+    if -1 in assign:
+        return SSCFLPSolution(
+            instance_name=inst.name, method="Greedy_1_v2", assign=assign,
+            open_facilities=open_flags, fixed_cost=float("inf"),
+            service_cost=float("inf"), total_cost=float("inf"),
+            runtime_sec=elapsed, feasible=False, message="Greedy 1 v2 stuck.")
+    used = set(assign)
+    return build_solution(inst=inst, method="Greedy_1_v2", assign=assign,
+                          runtime_sec=elapsed,
+                          open_facilities=[i in used for i in range(m)])
