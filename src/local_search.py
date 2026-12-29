@@ -12,7 +12,7 @@ Implements all four neighborhood moves described in Section 4 of problem_stateme
   customers into k while capacity permits.
 
 Uses steepest-descent (best improvement) per neighborhood phase with fast delta
-evaluation matching the formulas on page 6 of problem_statement.pdf.
+evaluation matching the formulas on page 5 of problem_statement.pdf.
 """
 
 from __future__ import annotations
