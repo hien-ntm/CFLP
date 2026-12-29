@@ -144,7 +144,7 @@
     \textbf{Instructor:}  & \vn{Nguyễn Khánh Phương}, PhD \\[4pt]
     \textbf{Student:}     & \vn{Nguyễn Trần Minh Hiển} \\[4pt]
     \textbf{Student ID:}  & 202416198 \\[4pt]
-    \textbf{Repository:} & \href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}} \\
+    \textbf{Repository:}  & [\texttt{github.com/hien-ntm/SSCFLP}] \\
   \end{tabular}
 
   \vspace{1.5cm}
@@ -182,7 +182,7 @@
 % ------------------------------------------------------------
 \section{Problem Definition and Mathematical Model}
 
-In accordance with the assignment specification (\texttt{de4.pdf}), the Single-Source Capacitated Facility Location Problem (SSCFLP) requires selecting a subset of candidate warehouses to open and assigning every customer to exactly one open warehouse such that facility capacities are respected and total fixed opening and service costs are minimized. As documented in the optimization literature~\cite{beasley1988,holmberg1999,guastaroba2014,gadegaard2018}, restricting each customer to a single supplying facility makes the problem strongly $\mathcal{NP}$-hard.
+In accordance with the assignment specification (\texttt{de4.pdf}), the Single-Source Capacitated Facility Location Problem (SSCFLP) requires selecting a subset of candidate warehouses to open and assigning every customer to exactly one open warehouse such that facility capacities are respected and total fixed opening and service costs are minimized. As documented in the optimization literature~\cite{holmberg1999,guastaroba2014,gadegaard2018}, restricting each customer to a single supplying facility makes the problem strongly $\mathcal{NP}$-hard.
 
 \subsection{Sets and Parameters}
 Table~\ref{tab:notation} summarizes the sets and parameters defining an SSCFLP instance.
@@ -290,7 +290,7 @@ Table~\ref{tab:env} lists the local hardware and software configuration used to 
 % ------------------------------------------------------------
 \section{Methodology}
 
-All algorithms are implemented in Python within the project repository (\href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}}), sharing a common data model, OR-Library parser, and independent solution validator.
+All algorithms are implemented in Python within the project repository ([\texttt{github.com/hien-ntm/SSCFLP}]), sharing a common data model, OR-Library parser, and independent solution validator.
 
 \subsection{Exact MILP Solver}
 The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google OR-Tools~\cite{ortools} (\texttt{pywraplp}) with the SCIP backend. SCIP handles floating-point fixed opening costs $f_i$ and service costs $c_{ij}$ directly without integer scaling or rounding loss. For each instance, the solver records termination status (\texttt{OPTIMAL}, \texttt{INFEASIBLE}, or \texttt{FEASIBLE}), primal objective value, best dual bound, MIP optimality gap, branch-and-bound node count (\texttt{solver.nodes()}), LP/simplex iteration count (\texttt{solver.iterations()}), and wall-clock runtime.
@@ -374,7 +374,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithm}
 
 \subsection{Variable Neighborhood Descent Local Search}
-Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{de4.pdf}; Move~5 (\texttt{exchange}), ILS, and repair are extensions beyond \texttt{de4.pdf} motivated by the SSCFLP local-search literature~\cite{ahuja2004}.
+Starting from each feasible greedy solution, a steepest-descent Variable Neighborhood Descent (VND) procedure (implemented in \texttt{src/local\_search.py}) explores five neighborhood moves. Moves~1--4 match the specification in \texttt{de4.pdf}; Move~5 (\texttt{exchange}) is an extension beyond \texttt{de4.pdf} motivated by the SSCFLP multi-exchange literature~\cite{ahuja2004}, alongside ILS and feasibility repair as additional algorithmic extensions.
 
 \begin{enumerate}
   \item \textbf{Move 1 (\texttt{reassign}).} Transfers customer $j$ from open facility $i$ to open facility $k \neq i$ with $r_k \ge d_j$:
@@ -764,7 +764,7 @@ Under single-source constraints, 13 of the 37 instances (\texttt{cap41}--\texttt
 % ------------------------------------------------------------
 \section{Conclusion and Limitations}
 
-On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools with the SCIP backend resolves every feasible instance to proven optimality in under 2 seconds and proves infeasibility in less than 0.07\,s. Steepest-descent VND initialized from greedy heuristics delivers near-optimal solutions in tens of milliseconds, while comparing \texttt{Greedy\_1} against \texttt{Greedy\_1\_v2} isolates the critical impact of updating the savings baseline during construction. Multi-seed ILS reaches 18--21/24 exact optima (0.0202\%--0.0260\% mean gap) across all three starts at ~0.82--0.88\,s per run, and the feasibility-repair step eliminates all \texttt{Greedy\_2} failures even at 1.05 slack while substantially recovering \texttt{Greedy\_1} and \texttt{Greedy\_1\_v2} on tight capacities.
+On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools with the SCIP backend resolves every feasible instance to proven optimality in under 2 seconds and proves infeasibility in less than 0.07\,s. Steepest-descent VND initialized from greedy heuristics delivers near-optimal solutions in tens of milliseconds, while comparing \texttt{Greedy\_1} against \texttt{Greedy\_1\_v2} isolates the critical impact of updating the savings baseline during construction. Multi-seed ILS reaches 18--21/24 exact optima (0.0202\%--0.0260\% mean gap) across all three starts at ~0.82--0.88\,s per run, and the feasibility-repair step eliminates all \texttt{Greedy\_2} failures even at 1.05 slack while helping considerably at 1.10 slack (reducing \texttt{Greedy\_1} and \texttt{Greedy\_1\_v2} failures to 9/100 and 4/100), though most failures for both \texttt{Greedy\_1} variants at 1.05 slack (61/100 and 57/100) remain.
 
 \textbf{Limitations.} Larger benchmark instances such as OR-Library \texttt{capa}--\texttt{capc} ($100 \times 1000$) and the Holmberg~\cite{holmberg1999} dataset were out of scope and not tested in this study; consequently, the runtime crossover point where VND or ILS outperforms exact SCIP remains to be evaluated. Further algorithmic extensions such as Tabu Search, multi-exchange neighborhoods~\cite{ahuja2004}, or Kernel Search matheuristics~\cite{guastaroba2014} are natural directions for future work.
 
