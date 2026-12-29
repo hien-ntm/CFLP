@@ -32,10 +32,10 @@ All **37 standard OR-Library instances** (`cap41`–`cap44`, `cap51`, `cap61`–
 The full write-up is available in [sscflp_report.pdf](sscflp_report.pdf) (LaTeX source in `sscflp_report.tex`).
 
 ## Quickstart & Full Reproduction
-**Python requirement:** Python 3.12 or newer (tested on Python 3.12.10; pinned `numpy==2.6.0` supports Python 3.12–3.15, and `ortools==9.15.6755` supports Python 3.12–3.14).
+**Python requirement:** Python 3.12–3.14 (tested on Python 3.12.10; pinned `numpy==2.6.0` supports Python 3.12–3.15, and `ortools==9.15.6755` supports Python 3.12–3.14).
 
 ```bash
-cd CFLP
+cd SSCFLP
 python3 -m venv .venv
 source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -66,7 +66,7 @@ python3 -m src.analyze --results-dir results
 ## Project Structure
 
 ```text
-CFLP/
+SSCFLP/
 ├── data/                                    # OR-Library cap41–cap134 + capopt.txt
 ├── results/
 │   ├── ablation_4move/                      # Output of --no-exchange 4-move ablation run
