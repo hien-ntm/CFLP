@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 *.zip
 
-# LaTeX build files (keeps sscflp_report.pdf and sscflp_report.tex)
+# LaTeX build files (keeps report.pdf and report.tex)
 *.aux
 *.fdb_latexmk
 *.fls
