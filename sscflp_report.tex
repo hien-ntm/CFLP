@@ -144,7 +144,7 @@
     \textbf{Instructor:}  & \vn{Nguyễn Khánh Phương}, PhD \\[4pt]
     \textbf{Student:}     & \vn{Nguyễn Trần Minh Hiển} \\[4pt]
     \textbf{Student ID:}  & 202416198 \\[4pt]
-    \textbf{Repository:}  & \href{https://github.com/hien-ntm/CFLP}{\texttt{github.com/hien-ntm/CFLP}} \\
+    \textbf{Repository:} & \href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}} \\
   \end{tabular}
 
   \vspace{1.5cm}
@@ -158,7 +158,7 @@
 \pagenumbering{roman}
 
 \begin{abstract}
-\noindent This report presents an empirical comparison of exact and heuristic methods for the Single-Source Capacitated Facility Location Problem (SSCFLP), implemented and evaluated across all 37 standard OR-Library benchmark instances (\texttt{cap41}--\texttt{cap134}). The study evaluates: an exact binary Mixed-Integer Linear Programming (MILP) formulation solved via Google OR-Tools with the SCIP backend; three constructive greedy variants (the original \texttt{Greedy\_1} with a static worst-case baseline, an updated-baseline variant \texttt{Greedy\_1\_v2} allowing migrations, and hardest-customer-first \texttt{Greedy\_2}); steepest-descent Variable Neighborhood Descent (VND) local search across five neighborhood moves (adding pairwise customer exchange as Move~5, with a 4-move ablation); multi-seed Iterated Local Search (ILS) across three starts and five seeds (42--46); and a feasibility-repair operator evaluated on tight-capacity random instances. Of the 37 OR-Library instances, 24 are feasible under single-source assignment while 13 (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible because the largest single customer demand ($d_j = 12{,}912$) strictly exceeds every facility's capacity ($5{,}000$ or $10{,}000$). In the verified baseline run, SCIP solves all 37 instances to proven status without timeouts, averaging 0.174\,s overall (0.248\,s on feasible instances), while \texttt{Greedy\_1} suffers a 33.03\% average gap primarily because its savings baseline is never updated to reflect opened facilities. In the updated 5-move benchmark run (Python~3.12.10, OR-Tools~9.15.6755), SCIP averages 0.217\,s on the 24 feasible instances (0.155\,s across all 37), while updating the savings baseline in \texttt{Greedy\_1\_v2} slashes the standalone gap from 33.03\% to 0.94\% (4/24 optima). After 5-move VND, \texttt{LS\_Greedy\_1} attains a 0.0644\% mean gap (11/24 optima), \texttt{LS\_Greedy\_1\_v2} attains 0.0929\% (12/24 optima), and \texttt{LS\_Greedy\_2} attains 0.2250\% (13/24 optima; down from 0.2560\% with 4 moves, as Move~5 triggered 3 times on 3 instances). Across 5 seeds (42--46) and 100 iterations, ILS improves mean gaps to 0.0202\%--0.0260\% (18--21 optima per seed) at 0.818--0.877\,s per run---slower than exact SCIP on these $m \le 50, n = 50$ instances. On tight-capacity random $8 \times 25$ stress tests (100 MILP-feasible instances per slack), feasibility repair reduces \texttt{Greedy\_1}/\texttt{Greedy\_1\_v2}/\texttt{Greedy\_2} failures from 96/100/6 to 61/57/0 at slack~1.05, from 56/78/0 to 9/4/0 at slack~1.10, and from 0/8/0 to 0/0/0 at slack~1.20.
+\noindent This report presents an empirical comparison of exact and heuristic methods for the Single-Source Capacitated Facility Location Problem (SSCFLP), implemented and evaluated across all 37 standard OR-Library benchmark instances (\texttt{cap41}--\texttt{cap134}). The study evaluates: an exact binary Mixed-Integer Linear Programming (MILP) formulation solved via Google OR-Tools with the SCIP backend; three constructive greedy variants (the original \texttt{Greedy\_1} with a static worst-case baseline, an updated-baseline variant \texttt{Greedy\_1\_v2} allowing migrations, and hardest-customer-first \texttt{Greedy\_2}); steepest-descent Variable Neighborhood Descent (VND) local search across five neighborhood moves (adding pairwise customer exchange as Move~5, with a 4-move ablation); multi-seed Iterated Local Search (ILS) across three starts and five seeds (42--46); and a feasibility-repair operator evaluated on tight-capacity random instances. Of the 37 OR-Library instances, 24 are feasible under single-source assignment while 13 (\texttt{cap41}--\texttt{cap44}, \texttt{cap51}, \texttt{cap81}--\texttt{cap84}, and \texttt{cap111}--\texttt{cap114}) are provably infeasible because the largest single customer demand ($d_j = 12{,}912$) strictly exceeds every facility's capacity ($5{,}000$ or $10{,}000$). In the verified 5-move benchmark run (Python~3.12.10, OR-Tools~9.15.6755), SCIP solves all 37 instances to proven status without timeouts, averaging 0.155\,s overall (0.217\,s on the 24 feasible instances). Whereas \texttt{Greedy\_1} suffers a 33.03\% average gap primarily because its savings baseline is never updated to reflect opened facilities, updating the baseline in \texttt{Greedy\_1\_v2} slashes the standalone gap from 33.03\% to 0.94\% (4/24 optima). After 5-move VND, \texttt{LS\_Greedy\_1} attains a 0.0644\% mean gap (11/24 optima), \texttt{LS\_Greedy\_1\_v2} attains 0.0929\% (12/24 optima), and \texttt{LS\_Greedy\_2} attains 0.2250\% (13/24 optima; down from 0.2560\% with 4 moves, as Move~5 triggered 3 times on 3 instances). Across 5 seeds (42--46) and 100 iterations, ILS improves mean gaps to 0.0202\%--0.0260\% (18--21 optima per seed) at 0.818--0.877\,s per run---slower than exact SCIP on these $m \le 50, n = 50$ instances. On tight-capacity random $8 \times 25$ stress tests (100 MILP-feasible instances per slack), feasibility repair reduces \texttt{Greedy\_1}/\texttt{Greedy\_1\_v2}/\texttt{Greedy\_2} failures from 96/100/6 to 61/57/0 at slack~1.05, from 56/78/0 to 9/4/0 at slack~1.10, and from 0/8/0 to 0/0/0 at slack~1.20.
 \end{abstract}
 
 \clearpage
@@ -274,7 +274,7 @@ Table~\ref{tab:env} lists the local hardware and software configuration used to 
   \centering
   \caption{Benchmark execution environment (recorded on the local machine running the experiments).}
   \label{tab:env}
-  \begin{tabular}{@{}l p{0.68\linewidth}@{}}
+  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
     \toprule
     \textbf{Component} & \textbf{Specification} \\
     \midrule
@@ -290,7 +290,7 @@ Table~\ref{tab:env} lists the local hardware and software configuration used to 
 % ------------------------------------------------------------
 \section{Methodology}
 
-All algorithms are implemented in Python within the project repository (\href{https://github.com/hien-ntm/CFLP}{\texttt{github.com/hien-ntm/CFLP}}), sharing a common data model, OR-Library parser, and independent solution validator.
+All algorithms are implemented in Python within the project repository (\href{https://github.com/hien-ntm/SSCFLP}{\texttt{github.com/hien-ntm/SSCFLP}}), sharing a common data model, OR-Library parser, and independent solution validator.
 
 \subsection{Exact MILP Solver}
 The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google OR-Tools~\cite{ortools} (\texttt{pywraplp}) with the SCIP backend. SCIP handles floating-point fixed opening costs $f_i$ and service costs $c_{ij}$ directly without integer scaling or rounding loss. For each instance, the solver records termination status (\texttt{OPTIMAL}, \texttt{INFEASIBLE}, or \texttt{FEASIBLE}), primal objective value, best dual bound, MIP optimality gap, branch-and-bound node count (\texttt{solver.nodes()}), LP/simplex iteration count (\texttt{solver.iterations()}), and wall-clock runtime.
@@ -396,7 +396,7 @@ Starting from each feasible greedy solution, a steepest-descent Variable Neighbo
   \]
 \end{enumerate}
 
-Every accepted move asserts that the incremental $\Delta$ matches the updated total objective within relative tolerance $10^{-4}$. Move~5 is enabled by default in the main benchmark (\texttt{use\_exchange=True}) and disabled via \texttt{--no-exchange} for the 4-move ablation study.
+Every accepted move asserts that the incremental $\Delta$ matches the updated total objective within relative tolerance $10^{-4}$. Move~5 is enabled by default in the main benchmark (\texttt{use\_exchange=True}) and disabled via \texttt{-{}-no-exchange} for the 4-move ablation study.
 
 \begin{algorithm}[H]
 \caption{Steepest-Descent VND Local Search (\texttt{local\_search})}
@@ -586,7 +586,7 @@ For the four infeasible sets, \texttt{MILP\_SCIP} proved infeasibility in under 
 \end{table}
 
 \subsection{Exchange Move Ablation (4-Move vs.\ 5-Move VND)}
-Table~\ref{tab:ablation} compares 4-move VND (\texttt{--no-exchange}, \texttt{results/ablation\_4move/}) against 5-move VND (with Move~5 pairwise exchange), sourced from \texttt{results/ablation\_exchange.csv}.
+Table~\ref{tab:ablation} compares 4-move VND (\texttt{-{}-no-exchange}, \texttt{results/ablation\_4move/}) against 5-move VND (with Move~5 pairwise exchange), sourced from \texttt{results/ablation\_exchange.csv}.
 
 \begin{table}[!htbp]
   \centering
@@ -686,6 +686,8 @@ Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from
     \bottomrule
   \end{tabular}%
   }
+  \par\smallskip
+  {\footnotesize\raggedright\textit{Note:} \texttt{Best(LS1,LS2)} reports the minimum gap between the two original \texttt{de4.pdf} variants (\texttt{LS\_G1} and \texttt{LS\_G2}). For completeness, the added comparison variant \texttt{LS\_G1\_v2} achieves 0.00\% on \texttt{cap92}, \texttt{cap122}, and \texttt{cap124}.\par}
 \end{table}
 
 \subsection{Local Search Move Contributions}
@@ -710,7 +712,7 @@ Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from
 
 \clearpage
 \subsection{Graphical Comparisons}
-After running \texttt{python -m src.analyze --results-dir results}, Figures~\ref{fig:optimality_gap}--\ref{fig:cost_breakdown} are automatically regenerated over the 24 feasible instances in numeric group order.
+After running \texttt{python -m src.analyze -{}-results-dir results}, Figures~\ref{fig:optimality_gap}--\ref{fig:cost_breakdown} are automatically regenerated over the 24 feasible instances in numeric group order.
 
 \begin{figure}[!htbp]
   \centering
@@ -745,13 +747,13 @@ After running \texttt{python -m src.analyze --results-dir results}, Figures~\ref
 \section{Discussion}
 
 \subsection{Solution Quality and Runtime Trade-Off}
-In the verified baseline run, \texttt{MILP\_SCIP} resolved all 37 instances to proven status without timeouts, averaging 0.174\,s overall and 0.248\,s across the 24 feasible instances, with a worst-case runtime of 1.832\,s on \texttt{cap124}. Observed runtimes correlate more strongly with problem tightness and fixed-cost structure than raw $m \times n$ dimension alone: sets~IX and~XII averaged 0.57--0.66\,s, peaking at 1,725--3,530 LP/simplex iterations (\texttt{solver.iterations()}) on \texttt{cap94} and \texttt{cap124}. In comparison, \texttt{Greedy\_2} runs roughly 480$\times$ faster than \texttt{MILP\_SCIP} on feasible instances (0.51\,ms vs.\ 247.8\,ms), and 4-move VND local search averages 15.0--17.5\,ms (max 48.0\,ms). In the updated Python~3.12.10 run, \texttt{MILP\_SCIP} averages 0.217\,s on the 24 feasible instances (0.155\,s overall; worst case 1.748\,s on \texttt{cap124}), while 100-iteration ILS averages 0.818--0.877\,s per run---roughly 3.8$\times$--4.0$\times$ slower than exact SCIP on these $m \le 50, n = 50$ benchmarks.
+In the verified 5-move benchmark run (Python~3.12.10, OR-Tools~9.15.6755), \texttt{MILP\_SCIP} resolved all 37 instances to proven status without timeouts, averaging 0.155\,s overall and 0.217\,s across the 24 feasible instances, with a worst-case runtime of 1.748\,s on \texttt{cap124}. Observed runtimes correlate more strongly with problem tightness and fixed-cost structure than raw $m \times n$ dimension alone: sets~IX and~XII averaged 0.43--0.61\,s (Table~\ref{tab:by_group}), whereas sets~VII, X, and~XIII each averaged under 0.09\,s. In comparison, \texttt{Greedy\_2} runs roughly 430$\times$ faster than \texttt{MILP\_SCIP} on feasible instances (0.5\,ms vs.\ 217.1\,ms), and 5-move VND local search averages 13.1--16.7\,ms per feasible instance. By contrast, 100-iteration ILS averages 0.818--0.877\,s per run---roughly 3.8$\times$--4.0$\times$ slower than exact SCIP on these $m \le 50, n = 50$ benchmarks.
 
 \subsection{Diagnosis of \texttt{Greedy\_1} and Comparison with \texttt{Greedy\_1\_v2} and \texttt{Greedy\_2}}
-In the baseline run, \texttt{Greedy\_1} recorded a 33.03\% average gap (median 32.54\%) versus 5.02\% for \texttt{Greedy\_2} (median 2.81\%). The primary cause of \texttt{Greedy\_1}'s poor initial gap is that its cost baseline stays frozen at the worst-case cost ($\max_i c_{ij}$) and already-assigned customers are never allowed to migrate. Zero-fixed-cost facilities ($f_i = 0$) compound this effect on sets~VII, X, and~XIII (where the single zero-fixed-cost facility has capacity $58{,}268 = \sum_j d_j$, absorbing all 50 customers and yielding gaps up to 57.31\%), while on sets~VI, IX, and~XII (capacity $15{,}000 < 58{,}268$) it forces 4 facilities to open. However, zero fixed costs alone do not explain the gap: keeping the exact same $\text{benefit}_i / f_i$ ranking while updating assigned customers' baseline to their current cost and allowing migrations (\texttt{Greedy\_1\_v2}) dramatically improves standalone constructive quality. Empirically, \texttt{Greedy\_1\_v2} reduces the standalone average gap from 33.0329\% to 0.9444\% (max 3.2033\%, 4/24 exact optima, 9.71 open facilities on average vs.\ 2.50 for \texttt{Greedy\_1}). After 5-move VND, however, \texttt{LS\_Greedy\_1\_v2} is slightly \emph{worse} on mean gap than original \texttt{LS\_Greedy\_1} (0.0929\% vs.\ 0.0644\%, max 0.4912\% vs.\ 0.2472\%), even though it finds one more exact optimum (12/24 vs.\ 11/24) and starts much closer to local optimality (5.08 vs.\ 17.42 average iterations).
+In the verified run, \texttt{Greedy\_1} recorded a 33.03\% average gap (median 32.54\%) versus 5.02\% for \texttt{Greedy\_2} (median 2.81\%). The primary cause of \texttt{Greedy\_1}'s poor initial gap is that its cost baseline stays frozen at the worst-case cost ($\max_i c_{ij}$) and already-assigned customers are never allowed to migrate. Zero-fixed-cost facilities ($f_i = 0$) compound this effect on sets~VII, X, and~XIII (where the single zero-fixed-cost facility has capacity $58{,}268 = \sum_j d_j$, absorbing all 50 customers and yielding gaps up to 57.31\%), while on sets~VI, IX, and~XII (capacity $15{,}000 < 58{,}268$) it forces 4 facilities to open. However, zero fixed costs alone do not explain the gap: keeping the exact same $\text{benefit}_i / f_i$ ranking while updating assigned customers' baseline to their current cost and allowing migrations (\texttt{Greedy\_1\_v2}) dramatically improves standalone constructive quality. Empirically, \texttt{Greedy\_1\_v2} reduces the standalone average gap from 33.03\% to 0.94\% (max 3.20\%, 4/24 exact optima, 9.71 open facilities on average vs.\ 2.50 for \texttt{Greedy\_1}). After 5-move VND, however, \texttt{LS\_Greedy\_1\_v2} is slightly \emph{worse} on mean gap than original \texttt{LS\_Greedy\_1} (0.09\% vs.\ 0.06\%, max 0.49\% vs.\ 0.25\%), even though it finds one more exact optimum (12/24 vs.\ 11/24) and starts much closer to local optimality (5.08 vs.\ 17.42 average iterations).
 
 \subsection{Neighborhood Move Contributions and Exchange Ablation}
-In the 4-move baseline, Move~3 (\texttt{open}) fired on all 24 feasible instances for both variants (157 moves in \texttt{LS\_Greedy\_1}, 66 in \texttt{LS\_Greedy\_2}), reflecting systematic under-opening by both greedy heuristics. Move~1 (\texttt{reassign}) accounted for the largest move count (225 and 115), Move~4 (\texttt{swap}) triggered on 14/24 (\texttt{LS\_Greedy\_2}) and 8/24 (\texttt{LS\_Greedy\_1}) instances, and Move~2 (\texttt{close}) fired four times per variant. In the 4-move vs.\ 5-move ablation (\texttt{results/ablation\_exchange.csv}), Move~5 pairwise customer exchange triggered zero times on both \texttt{LS\_Greedy\_1} and \texttt{LS\_Greedy\_1\_v2}, leaving their gaps and iteration counts unchanged. It benefited only \texttt{LS\_Greedy\_2}, firing 3 times across 3 instances (\texttt{cap93}, \texttt{cap94}, and \texttt{cap124}) to lower its mean gap from 0.2560\% to 0.2250\% (max 1.7381\% to 1.4599\%) at a small runtime increase (0.0143\,s to 0.0167\,s per feasible instance). Thus, on $n = 50$ instances Move~5 provides a modest but real improvement on \texttt{Greedy\_2} starts with negligible overhead, though its $O(n^2)$ scan would become more expensive on large $n$.
+In the 4-move ablation, Move~3 (\texttt{open}) fired on all 24 feasible instances for both variants (157 moves in \texttt{LS\_Greedy\_1}, 66 in \texttt{LS\_Greedy\_2}), reflecting systematic under-opening by both greedy heuristics. Move~1 (\texttt{reassign}) accounted for the largest move count (225 and 115), Move~4 (\texttt{swap}) triggered on 14/24 (\texttt{LS\_Greedy\_2}) and 8/24 (\texttt{LS\_Greedy\_1}) instances, and Move~2 (\texttt{close}) fired four times per variant. In the 4-move vs.\ 5-move ablation (\texttt{results/ablation\_exchange.csv}), Move~5 pairwise customer exchange triggered zero times on both \texttt{LS\_Greedy\_1} and \texttt{LS\_Greedy\_1\_v2}, leaving their gaps and iteration counts unchanged. It benefited only \texttt{LS\_Greedy\_2}, firing 3 times across 3 instances (\texttt{cap93}, \texttt{cap94}, and \texttt{cap124}) to lower its mean gap from 0.2560\% to 0.2250\% (max 1.7381\% to 1.4599\%) at a small runtime increase (0.0143\,s to 0.0167\,s per feasible instance). Thus, on $n = 50$ instances Move~5 provides a modest but real improvement on \texttt{Greedy\_2} starts with negligible overhead, though its $O(n^2)$ scan would become more expensive on large $n$.
 
 \subsection{ILS Multi-Seed Robustness and Tight-Capacity Behavior}
 Across seeds 42--46 and 100 iterations (\texttt{results/ils\_summary.csv}), ILS consistently cuts the optimality gap far below single-start VND: \texttt{Greedy\_1} achieves a 0.0202\% mean gap (range 0.0151\%--0.0241\%, 18--20 optima/seed, mean 0.864\,s), \texttt{Greedy\_1\_v2} achieves 0.0260\% (0.0122\%--0.0417\%, 18--21 optima/seed, mean 0.818\,s), and \texttt{Greedy\_2} achieves 0.0252\% (0.0193\%--0.0324\%, 18--21 optima/seed, mean 0.877\,s). On these $m \le 50, n = 50$ instances, however, 100-iteration ILS is roughly 4$\times$ slower than exact SCIP (0.217\,s avg). In the tight-capacity stress test (\texttt{results/stress\_test.csv}, 100 MILP-feasible random $8 \times 25$ instances per slack), \texttt{Greedy\_1\_v2} fails \emph{more} often before repair than \texttt{Greedy\_1} (100 vs.\ 96 at slack 1.05; 78 vs.\ 56 at slack 1.10; 8 vs.\ 0 at slack 1.20), while \texttt{Greedy\_2} fails only 6/100 times at slack 1.05 and 0/100 at higher slacks. Applying \texttt{repair()} cuts failures sharply---down to 61/57/0 at slack 1.05, 9/4/0 at slack 1.10, and 0/0/0 at slack 1.20---eliminating all remaining failures for \texttt{Greedy\_2} and \texttt{Greedy\_1\_v2} at slack 1.20.
@@ -769,6 +771,7 @@ On standard $16 \times 50$ to $50 \times 50$ SSCFLP benchmarks, Google OR-Tools 
 % ------------------------------------------------------------
 \begingroup
 \footnotesize
+\raggedright
 \setlength{\itemsep}{1pt}
 \setlength{\parskip}{0pt}
 \begin{thebibliography}{9}
@@ -792,7 +795,7 @@ K.~Holmberg, M.~R\"onnqvist, and D.~Yuan, ``An exact algorithm for the capacitat
 G.~Guastaroba and M.~G. Speranza, ``A heuristic for BILP problems: The single source capacitated facility location problem,'' \emph{European Journal of Operational Research}, vol.~238, no.~2, pp.~438--450, 2014. Available: \url{https://www.math.wm.edu/~rrkinc/homework/NLT/CFLPejor2014.pdf}
 
 \bibitem{gadegaard2018}
-S.~L. Gadegaard, A.~Klose, and L.~R. Nielsen, ``An improved cut-and-solve algorithm for the single-source capacitated facility location problem,'' \emph{EURO Journal on Computational Optimization}, vol.~6, no.~1, pp.~1--27, 2018. Available: \url{https://ideas.repec.org/a/spr/eurjco/v6y2018i1d10.1007\_s13675-017-0084-4.html}
+S.~L. Gadegaard, A.~Klose, and L.~R. Nielsen, ``An improved cut-and-solve algorithm for the single-source capacitated facility location problem,'' \emph{EURO Journal on Computational Optimization}, vol.~6, no.~1, pp.~1--27, 2018. Available: \url{https://ideas.repec.org/a/spr/eurjco/v6y2018i1d10.1007_s13675-017-0084-4.html}
 
 \end{thebibliography}
 \endgroup
