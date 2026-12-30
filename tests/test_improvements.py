@@ -2,7 +2,6 @@ import unittest
 
 from src.greedy import greedy_1_value_ratio, greedy_1_v2_reassign, greedy_2_hard_customers
 from src.ils import iterated_local_search
-from src.instance import build_solution
 from src.local_search import local_search
 from src.repair import repair
 from src.stress_test import make_tight_instance

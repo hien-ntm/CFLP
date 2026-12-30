@@ -25,6 +25,7 @@
   pdftitle={Single-Source Capacitated Facility Location Problem: Comparative Study of Exact MILP, Greedy, and Local Search Methods},
   pdfauthor={Nguyen Tran Minh Hien}
 ]{hyperref}
+\usepackage{placeins}
 
 % Hyperlink color (all body text, headings, and rules remain black)
 \definecolor{linkblue}{RGB}{24,74,115}
@@ -168,10 +169,10 @@
 \endgroup
 \clearpage
 
-\listoffigures
-\vspace{1.0cm}
-\listoftables
-\clearpage
+% \listoffigures
+% \vspace{1.0cm}
+% \listoftables
+% \clearpage
 
 % ============================================================
 % MAIN BODY
@@ -189,7 +190,7 @@ Table~\ref{tab:notation} summarizes the sets and parameters defining an SSCFLP i
 
 \begin{table}[!htbp]
   \centering
-  \caption{Sets and parameters of the SSCFLP formulation.}
+  \caption{Sets and parameters of the SSCFLP formulation.}\small
   \label{tab:notation}
   \begin{tabular}{@{}l p{0.78\linewidth}@{}}
     \toprule
@@ -210,7 +211,7 @@ The binary formulation introduces two families of decision variables, listed in 
 
 \begin{table}[!htbp]
   \centering
-  \caption{Binary decision variables of the SSCFLP formulation.}
+  \caption{Binary decision variables of the SSCFLP formulation.}\small
   \label{tab:variables}
   \begin{tabular}{@{}l p{0.78\linewidth}@{}}
     \toprule
@@ -244,7 +245,7 @@ The computational experiments evaluate all 37 standard instances from the OR-Lib
 \begin{table}[!htbp]
   \centering
   \caption{Summary of the 37 standard OR-Library SSCFLP benchmark instances.}
-  \label{tab:dataset}
+  \label{tab:dataset}\small
   \begin{tabular}{llcccc}
     \toprule
     \textbf{Set} & \textbf{Instances} & \textbf{Count} & \textbf{Size ($m \times n$)} & \textbf{Cap.\ $s_i$} & \textbf{Single-Source Feasibility} \\
@@ -272,7 +273,7 @@ Table~\ref{tab:env} lists the local hardware and software configuration used to 
 
 \begin{table}[H]
   \centering
-  \caption{Benchmark execution environment (recorded on the local machine running the experiments).}
+  \caption{Benchmark execution environment (recorded on the local machine running the experiments).}\small
   \label{tab:env}
   \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
     \toprule
@@ -299,7 +300,7 @@ The exact formulation (implemented in \texttt{src/milp\_solver.py}) uses Google 
 Three constructive heuristics are implemented in \texttt{src/greedy.py}. The original \texttt{Greedy\_1} and \texttt{Greedy\_2} implementations remain unchanged from the baseline, and \texttt{Greedy\_1\_v2} is added as a comparison variant.
 
 \begin{algorithm}[H]
-\caption{\texttt{Greedy\_1}: Facility Value Ratio with Static Baseline (\texttt{greedy\_1\_value\_ratio})}
+\caption{\texttt{Greedy\_1}: Facility Value Ratio with Static Baseline (\texttt{greedy\_1\_value\_ratio})}\small
 \label{alg:g1}
 \begin{algorithmic}[1]
 \Require Instance $(I, J, f, s, d, c)$
@@ -326,7 +327,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithm}
 
 \begin{algorithm}[H]
-\caption{\texttt{Greedy\_1\_v2}: Facility Value Ratio with Dynamic Baseline (\texttt{greedy\_1\_v2\_reassign})}
+\caption{\texttt{Greedy\_1\_v2}: Facility Value Ratio with Dynamic Baseline (\texttt{greedy\_1\_v2\_reassign})}\small
 \label{alg:g1v2}
 \begin{algorithmic}[1]
 \Require Instance $(I, J, f, s, d, c)$
@@ -357,7 +358,7 @@ Three constructive heuristics are implemented in \texttt{src/greedy.py}. The ori
 \end{algorithm}
 
 \begin{algorithm}[H]
-\caption{\texttt{Greedy\_2}: Hardest Customers First (\texttt{greedy\_2\_hard\_customers})}
+\caption{\texttt{Greedy\_2}: Hardest Customers First (\texttt{greedy\_2\_hard\_customers})}\small
 \label{alg:g2}
 \begin{algorithmic}[1]
 \Require Instance $(I, J, f, s, d, c)$
@@ -399,7 +400,7 @@ Starting from each feasible greedy solution, a steepest-descent Variable Neighbo
 Every accepted move asserts that the incremental $\Delta$ matches the updated total objective within relative tolerance $10^{-4}$. Move~5 is enabled by default in the main benchmark (\texttt{use\_exchange=True}) and disabled via \texttt{-{}-no-exchange} for the 4-move ablation study.
 
 \begin{algorithm}[H]
-\caption{Steepest-Descent VND Local Search (\texttt{local\_search})}
+\caption{Steepest-Descent VND Local Search (\texttt{local\_search})}\small
 \label{alg:vnd}
 \begin{algorithmic}[1]
 \Require Feasible initial solution $S$, flags \texttt{include\_swap}, \texttt{use\_exchange}, \texttt{max\_iterations}
@@ -425,7 +426,7 @@ Every accepted move asserts that the incremental $\Delta$ matches the updated to
 Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly closing one open facility, opening one random closed facility (if any exist), greedily reassigning dropped customers (largest demand first, cheapest feasible fit), and rerunning 5-move VND. Only strictly improving solutions are accepted. Experiments in \texttt{src/ils\_experiment.py} evaluate all three starts (\texttt{Greedy\_1}, \texttt{Greedy\_1\_v2}, \texttt{Greedy\_2}) across five seeds ($42$--$46$) for 100 iterations each, reporting the mean and range across seeds rather than a single best seed.
 
 \begin{algorithm}[H]
-\caption{Iterated Local Search (\texttt{iterated\_local\_search})}
+\caption{Iterated Local Search (\texttt{iterated\_local\_search})}\small
 \label{alg:ils}
 \begin{algorithmic}[1]
 \Require Instance, initial solution $S_0$, \texttt{iterations} $= 100$, \texttt{seed}, \texttt{use\_exchange} $= \text{True}$
@@ -448,7 +449,7 @@ Algorithm~\ref{alg:ils} (\texttt{src/ils.py}) escapes local optima by randomly c
 Algorithm~\ref{alg:repair} (\texttt{src/repair.py}) repairs partial assignments produced when a greedy heuristic gets stuck under tight capacities. Feasible inputs are returned unchanged.
 
 \begin{algorithm}[H]
-\caption{Feasibility Repair for Stuck Greedy Solutions (\texttt{repair})}
+\caption{Feasibility Repair for Stuck Greedy Solutions (\texttt{repair})}\small
 \label{alg:repair}
 \begin{algorithmic}[1]
 \Require Instance, greedy solution $S$
@@ -469,7 +470,7 @@ Table~\ref{tab:complexity} summarizes the worst-case time complexity of each heu
 
 \begin{table}[H]
   \centering
-  \caption{Worst-case time complexity of each implemented heuristic component ($m$ facilities, $n$ customers).}
+  \caption{Worst-case time complexity of each implemented heuristic component ($m$ facilities, $n$ customers).}\small
   \label{tab:complexity}
   \begin{tabular}{@{}ll@{}}
     \toprule
@@ -489,14 +490,14 @@ Table~\ref{tab:complexity} summarizes the worst-case time complexity of each heu
 \end{table}
 
 % ------------------------------------------------------------
-\section{Verification and Reproducibility}
+\section{Unit Testing}
 
-\subsection{Unit Testing}
+% \subsection{Unit Testing}
 Executing \texttt{python -m unittest discover -s tests -v} passes all 10 automated unit tests (5 core tests in \texttt{tests/test\_sscflp.py} and 5 extension tests in \texttt{tests/test\_improvements.py}), summarized in Table~\ref{tab:unit_tests}.
 
 \begin{table}[H]
   \centering
-  \caption{Summary of all 10 automated unit tests.}
+  \caption{Summary of all 10 automated unit tests.}\small
   \label{tab:unit_tests}
   \begin{tabularx}{\linewidth}{@{}l X@{}}
     \toprule
@@ -516,25 +517,13 @@ Executing \texttt{python -m unittest discover -s tests -v} passes all 10 automat
   \end{tabularx}
 \end{table}
 
-\subsection{Reproduction Protocol}
-\begin{samepage}
-All results and figures are reproduced using the commands below (matching \texttt{README.md}):
-\begin{lstlisting}
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.download_data --data-dir data
-python -m unittest discover -s tests -v
-python -m src.benchmark --data-dir data --results-dir results --time-limit 120
-python -m src.benchmark --data-dir data --results-dir results/ablation_4move --time-limit 120 --no-exchange
-python -m src.ils_experiment --data-dir data --results-dir results --iterations 100 --seeds 42 43 44 45 46
-python -m src.stress_test --results-dir results --target 100
-python -m src.analyze --results-dir results
-\end{lstlisting}
-\end{samepage}
+% \subsection{Reproduction Protocol}
+% \begin{samepage}
+% All results and figures can be reproduced using the step-by-step setup and benchmark commands documented in \texttt{README.md} in the project repository.
+% \end{samepage}
 
 % ------------------------------------------------------------
-\clearpage
+% \clearpage
 \section{Experimental Results}
 
 All averages, gap statistics, open-facility counts, cost compositions, and plots in this section are computed strictly over the 24 MILP-feasible instances (keeping the overall feasibility rate as 24/37). All values below come from the verified 5-move benchmark run (with the 4-move ablation run included for direct comparison).
@@ -606,13 +595,13 @@ Table~\ref{tab:ablation} compares 4-move VND (\texttt{-{}-no-exchange}, \texttt{
   }
 \end{table}
 
-\clearpage
+% \clearpage
 \subsection{Multi-Seed Iterated Local Search (ILS)}
 Table~\ref{tab:ils} reports ILS performance over 360 runs (24 feasible instances $\times$ 3 starts $\times$ 5 seeds 42--46, 100 iterations per run, Move~5 enabled), sourced from \texttt{results/ils\_summary.csv}. Mean, minimum, and maximum across seeds are reported rather than a single best seed.
 
 \begin{table}[!htbp]
   \centering
-  \caption{ILS performance across 5 seeds (42--46), 100 iterations per run, on the 24 feasible instances.}
+  \caption{ILS performance across 5 seeds (42--46), 100 iterations per run, on the 24 feasible instances.}\small
   \label{tab:ils}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccc}
@@ -632,7 +621,7 @@ Table~\ref{tab:stress} reports greedy failure counts before and after applying \
 
 \begin{table}[!htbp]
   \centering
-  \caption{Failure counts (out of 100 MILP-feasible random $8 \times 25$ instances) before and after feasibility repair.}
+  \caption{Failure counts (out of 100 MILP-feasible random $8 \times 25$ instances) before and after feasibility repair.}\small
   \label{tab:stress}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lccc}
@@ -647,7 +636,7 @@ Table~\ref{tab:stress} reports greedy failure counts before and after applying \
   }
 \end{table}
 
-\clearpage
+% \clearpage
 \subsection{Per-Instance Results (24 Feasible Instances, 5-Move VND)}
 Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from the verified 5-move benchmark run in \texttt{results/benchmark\_results.csv}.
 
@@ -694,7 +683,7 @@ Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from
 \subsection{Local Search Move Contributions}
 \begin{table}[!htbp]
   \centering
-  \caption{Local search iteration counts and move contributions (24 feasible instances).}
+  \caption{Local search iteration counts and move contributions (24 feasible instances).}\small
   \label{tab:moves}
   \resizebox{\linewidth}{!}{%
   \begin{tabular}{lcccccc}
@@ -710,10 +699,10 @@ Table~\ref{tab:per_instance} reports per-instance costs and optimality gaps from
   \end{tabular}%
   }
 \end{table}
-
-\clearpage
+%\clearpage
+\FloatBarrier
 \subsection{Graphical Comparisons}
-After running \texttt{python -m src.analyze -{}-results-dir results}, Figures~\ref{fig:optimality_gap}--\ref{fig:cost_breakdown} are automatically regenerated over the 24 feasible instances in numeric group order.
+%After running \texttt{python -m src.analyze -{}-results-dir results}, Figures~\ref{fig:optimality_gap}--\ref{fig:cost_breakdown} are automatically regenerated over the 24 feasible instances in numeric group order.
 
 \begin{figure}[!htbp]
   \centering
@@ -728,8 +717,8 @@ After running \texttt{python -m src.analyze -{}-results-dir results}, Figures~\r
   \caption{Average total runtime across the 24 feasible instances by problem set in numeric order (logarithmic scale).}
   \label{fig:runtime_comparison}
 \end{figure}
-
 \clearpage
+
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.92\linewidth]{results/figures/greedy_vs_ls_improvement.png}
