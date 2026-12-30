@@ -53,7 +53,7 @@ def solve_milp_scip(
             <= inst.capacities[i] * y[i]
         )
 
-    # Constraint 3: Linking constraint (explicitly recommended in problem_statement.pdf p.3)
+    # Constraint 3: Linking constraint (explicitly recommended in problem_statement.pdf p.2)
     if include_linking:
         for i in range(m):
             yi = y[i]
