@@ -1,6 +1,6 @@
 """Local Search (VND) with fast incremental delta evaluation for SSCFLP.
 
-Implements all four neighborhood moves described in Section 4 of problem_statement.pdf:
+Implements all four neighborhood moves described in Section 4 of problem_statement.pdf and an extra move (Move 5):
 - Move 1 (Reassignment): Move one customer from its open facility to another open facility.
   Automatically accounts for closing the source facility if it becomes empty.
 - Move 2 (Close facility): Close one open facility and reassign all its customers to
@@ -10,6 +10,8 @@ Implements all four neighborhood moves described in Section 4 of problem_stateme
 - Move 4 (Swap): Close one open facility i, open one closed facility k, reassign i's
   customers to remaining open facilities including k, and pull additional beneficial
   customers into k while capacity permits.
+- Move 5 (Exchange, extension beyond the statement): Swap the facilities of two
+  customers when both capacities still hold.
 
 Uses steepest-descent (best improvement) per neighborhood phase with fast delta
 evaluation matching the formulas on page 5 of problem_statement.pdf.
